@@ -1,0 +1,4296 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>الخدمات الإجتماعية توقرت</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- مكتبات -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script>
+        if (sessionStorage.getItem("fromIndex") !== "yes") {
+            window.location.href = "index.html";
+        }
+    </script>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: linear-gradient(135deg, #6a11cb, #2575fc);
+      display: flex; justify-content: center; align-items: center;
+      min-height: 100vh; padding: 15px; overflow-x: hidden;
+    }
+
+    /* ====== تصميم الواجهة (قبل التحقق) ====== */
+    .container {
+      position: relative; background: white;
+      padding: 35px 40px 10px;
+      border-radius: 18px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      text-align: center; width: 100%; max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+
+    .page-header .header-logo {
+      width: 250px;
+      height: auto;
+      display: block;
+      margin: 0 auto 0px auto;
+      filter: contrast(1.05) brightness(1.1);
+      animation: pulseLogo 2.5s ease-in-out infinite;
+    }
+
+    @keyframes pulseLogo {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .header-text {
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1.5;
+      color: #444;
+      margin-bottom: 10px;
+    }
+
+    .gradient-title {
+      font-size: 20px;
+      font-weight: 600;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-top: 0px;
+      margin-bottom: 15px;
+      display: inline-block;
+      position: relative;
+    }
+
+    .gradient-title::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(to right, #6a11cb, #2575fc);
+      border-radius: 2px;
+    }
+
+    /* ====== عناصر الإدخال (واجهة التحقق فقط) ====== */
+    input, select, textarea {
+      width: 100%; padding: 12px 14px; margin-bottom: 12px;
+      border-radius: 8px; border: 2px solid #e0e0e0;
+      font-size: 14px; text-align: center;
+      font-family: 'Cairo', sans-serif; font-weight: 500;
+    }
+
+    input[readonly] { background:#f5f5f5; }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: #2575fc;
+    }
+
+    button {
+      background: linear-gradient(45deg, #6a11cb, #2575fc);
+      color: white; border: none;
+      padding: 14px 0; border-radius: 10px;
+      font-size: 15px; cursor: pointer;
+      font-weight: 600; width: 100%;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .small-note { font-size:12px; color:#666; margin-bottom:8px; text-align:center; }
+
+    /* ====== تنسيق تجاوب الهواتف ====== */
+    @media (max-width: 600px) {
+      .container {
+        padding: 25px 20px 15px;
+        border-radius: 14px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+      }
+
+      .page-header .header-logo {
+        width: 120px;
+      }
+
+      .gradient-title {
+        font-size: 20px;
+        margin-top: 20px;
+      }
+
+      input, select, button {
+        font-size: 14px;
+        padding: 12px;
+      }
+    }
+
+/* ====== تنسيق الاستمارة ====== */
+#registrationForm {
+  text-align: center;
+}
+
+form label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 5px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  font-size: 14px;
+  text-align: center;
+  font-family: 'Cairo', sans-serif;
+  font-weight: 500;
+}
+
+input[readonly] {
+  background: #f5f5f5;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: #2575fc;
+}
+
+button {
+  background: linear-gradient(45deg, #6a11cb, #2575fc);
+  color: white;
+  border: none;
+  padding: 14px 0;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: 600;
+  width: 100%;
+  font-family: 'Cairo', sans-serif;
+}
+
+.receipt-download-btn {
+  margin-top: 12px;
+  font-size: 14px;
+  background: #28a745 !important;
+  color: white !important;
+  border: none !important;
+  padding: 10px 20px !important;
+  border-radius: 8px !important;
+  cursor: pointer !important;
+  font-weight: 600 !important;
+  font-family: 'Cairo', sans-serif !important;
+  transition: background 0.3s ease !important;
+}
+
+.receipt-download-btn:hover {
+  background: #218838 !important;
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.deposit-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 6px;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px dashed #c7d2ff;
+  border-radius: 14px;
+  background: #f5f7ff;
+}
+
+.deposit-tag {
+  background: linear-gradient(135deg, #ffffff, #f1f4ff);
+  color: #1f2c6d;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1.5px solid #8da2ff;
+  box-shadow: 0 3px 8px rgba(92, 110, 200, 0.18);
+  cursor: default;
+}
+
+.deposit-tag .tag-remove {
+  color: #e71d36;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.deposit-year-block {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed #d2d7ff;
+  border-radius: 10px;
+}
+
+.deposit-year-block label {
+  text-align: center;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.selected-years-label {
+  margin-top: 10px;
+}
+
+.col {
+  flex: 1;
+}
+
+.col-6 {
+  flex: 0 0 calc(50% - 6px);
+}
+
+@media (max-width: 680px) {
+  .row { flex-direction: column; }
+  .col-6 {
+    flex: 1;
+  }
+}
+
+/* ====== تنسيق خاص لحقول أرقام الهواتف ====== */
+#phoneDirectorField::placeholder,
+#phoneFinancialField::placeholder {
+  text-align: center;
+  direction: rtl;
+}
+
+#phoneDirectorField,
+#phoneFinancialField {
+  text-align: center;
+  direction: ltr;
+}
+
+  /* ====== تنسيق رسالة تنبيه الكفالة ====== */
+  .sponsorship-warning-popup {
+    border-radius: 25px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 152, 0, 0.1);
+    border: none;
+    overflow: hidden;
+    background: linear-gradient(135deg, #ffffff 0%, #fafafa 100%);
+    position: relative;
+  }
+  
+  .sponsorship-warning-popup::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, #ff6b35 0%, #f7931e 50%, #ff9800 100%);
+  }
+  
+  .sponsorship-warning-title {
+    font-family: 'Cairo', sans-serif;
+  }
+  
+  .sponsorship-warning-content {
+    font-family: 'Cairo', sans-serif;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-title {
+    padding: 0;
+    margin: 0;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-html-container {
+    margin: 0;
+    padding: 30px;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-icon {
+    display: none !important;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-actions {
+    margin: 25px 30px 30px;
+    padding: 0;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-confirm,
+  .swal2-popup.sponsorship-warning-popup .sponsorship-warning-button {
+    border-radius: 12px;
+    padding: 14px 35px;
+    font-size: 16px;
+    background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+    box-shadow: 0 6px 20px rgba(26, 35, 126, 0.4);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    border: none;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-confirm::before,
+  .swal2-popup.sponsorship-warning-popup .sponsorship-warning-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-confirm:hover,
+  .swal2-popup.sponsorship-warning-popup .sponsorship-warning-button:hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(26, 35, 126, 0.5);
+    background: linear-gradient(135deg, #283593 0%, #3949ab 100%);
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-confirm:hover::before,
+  .swal2-popup.sponsorship-warning-popup .sponsorship-warning-button:hover::before {
+    left: 100%;
+  }
+  
+  .swal2-popup.sponsorship-warning-popup .swal2-confirm:active,
+  .swal2-popup.sponsorship-warning-popup .sponsorship-warning-button:active {
+    transform: translateY(-1px) scale(0.98);
+  }
+  
+  @keyframes pulseWarning {
+    0%, 100% {
+      box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.7);
+    }
+    50% {
+      box-shadow: 0 0 0 10px rgba(255, 107, 53, 0);
+    }
+  }
+  
+  .swal2-popup.sponsorship-warning-popup {
+    animation: pulseWarning 2s infinite;
+  }
+  
+  /* ====== تنسيق مخصص للرسالة المنبثقة (أقدمية الملف) ====== */
+  .swal2-popup-custom {
+    border-radius: 20px !important;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2) !important;
+  }
+  
+  .swal2-title-custom {
+    padding: 0 !important;
+    margin-bottom: 20px !important;
+  }
+  </style>
+</head>
+
+<body>
+  <div class="container" id="mainContainer">
+    <div class="page-header">
+     
+      <div class="header-text">
+        الجمهورية الجزائرية الديمقراطية الشعبية<br>
+        وزارة التربية الوطنية<br>
+        اللجنة الوطنية للخدمات الإجتماعية لعمال التربية<br>
+        اللجنة الولائية للخدمات الإجتماعية لعمال التربية لولاية توقرت
+      </div>
+ <img src="https://lh3.googleusercontent.com/d/1AOSzlvuRb-fAO0bqvo412HcHTfpRAX15" alt="شعار اللجنة" class="header-logo">
+      <h2 class="gradient-title">بوابة تسجيل المتقاعدين والأرامل في المخيمات</h2>
+      <input type="tel" id="phoneNumber" placeholder="أدخل رقم الهاتف" oninput="formatPhoneSimple(this)" dir="ltr">
+      <button onclick="checkEmployee()">تسجيل الدخول</button>
+    </div>
+  </div>
+
+<!-- ✅ قسم الاستمارة -->
+<div id="registrationForm" style="display:none; margin-top:25px;">
+
+  <form id="empForm">
+    
+    <!-- الصف 1: رقم الهاتف -->
+    <div class="row">
+      <div class="col">
+        <label for="phoneField">رقم الهاتف</label>
+        <input type="tel" id="phoneField" name="phone" readonly dir="ltr">
+      </div>
+    </div>
+
+    <!-- الصف 2: اللقب والاسم -->
+    <div class="row">
+      <div class="col">
+        <label for="lastNameField">اللقب</label>
+        <input type="text" id="lastNameField" name="lastName" required>
+      </div>
+      <div class="col">
+        <label for="nameField">الاسم</label>
+        <input type="text" id="nameField" name="name" required>
+      </div>
+    </div>
+
+    <!-- الصف 3: تاريخ الميلاد -->
+    <div class="row">
+      <div class="col">
+        <label for="birthDateField">تاريخ الميلاد</label>
+        <input type="date" id="birthDateField" name="birthDate" required>
+      </div>
+    </div>
+
+    <!-- الصف 4: دائرة الإقامة وبلدية الإقامة -->
+    <div class="row">
+      <div class="col">
+        <label for="daairaField">دائرة الإقامة</label>
+        <select id="daairaField" name="daaira" required>
+          <option value="">اختر الدائرة</option>
+          <option value="توقرت">توقرت</option>
+          <option value="تماسين">تماسين</option>
+          <option value="المقارين">المقارين</option>
+          <option value="الحجيرة">الحجيرة</option>
+          <option value="الطيبات">الطيبات</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="baladiyaField">بلدية الإقامة</label>
+        <select id="baladiyaField" name="baladiya" required>
+          <option value="">اختر البلدية</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- الصف 5: الصفة -->
+    <div class="row">
+      <div class="col">
+        <label for="statusField">الصفة</label>
+        <select id="statusField" name="status" required>
+          <option value="">اختر الصفة</option>
+          <option value="متقاعد(ة)">متقاعد(ة)</option>
+          <option value="أرمل(ة)">أرمل(ة)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- الصف 6: الحالة العائلية -->
+    <div class="row">
+      <div class="col">
+        <label for="maritalStatusField">الحالة العائلية</label>
+        <select id="maritalStatusField" name="maritalStatus" required>
+          <option value="">اختر الحالة العائلية</option>
+          <option value="أعزب(ة)">أعزب(ة)</option>
+          <option value="متزوج(ة)">متزوج(ة)</option>
+          <option value="مطلق(ة)">مطلق(ة)</option>
+        </select>
+      </div>
+      <div class="col-6" id="childrenCountCol" style="display:none;">
+        <label for="childrenCountField">عدد الأولاد</label>
+        <input type="number" id="childrenCountField" name="childrenCount" min="0" placeholder="أدخل العدد">
+      </div>
+    </div>
+
+    <!-- الصف 6: ثنائي القطاع وصفة الزوج(ة) (يظهر فقط عند اختيار متزوج أو مطلق) -->
+    <div class="row" id="dualSectorRow" style="display:none;">
+      <div class="col-6">
+        <label for="dualSectorField">ثنائي القطاع</label>
+        <select id="dualSectorField" name="dualSector">
+          <option value="">اختر</option>
+          <option value="نعم">نعم</option>
+          <option value="لا">لا</option>
+        </select>
+      </div>
+      <div class="col-6" id="spouseStatusCol" style="display:none;">
+        <label for="spouseStatusField">صفة الزوج(ة)</label>
+        <select id="spouseStatusField" name="spouseStatus">
+          <option value="">اختر</option>
+          <option value="موظف(ة)">موظف(ة)</option>
+          <option value="متقاعد(ة)">متقاعد(ة)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- الصف 7: رقم تعريف الزوج(ة) (يظهر فقط عند اختيار موظف في نفس الصف) -->
+    <div class="row" id="spouseIdRow" style="display:none;">
+      <div class="col-6"></div>
+      <div class="col-6">
+        <label for="spouseIdField">رقم تعريف الزوج(ة)</label>
+        <input type="text" id="spouseIdField" name="spouseId" placeholder="أدخل رقم التعريف (16 رقمًا)" oninput="validateNumber(this)" maxlength="16">
+      </div>
+    </div>
+
+    <!-- الصف 8: الاسم الكامل للزوج(ة) - موظف (يظهر فقط عند اختيار موظف) -->
+    <div class="row" id="spouseNameRow" style="display:none;">
+      <div class="col">
+        <label for="spouseNameField">الاسم الكامل للزوج(ة) - موظف</label>
+        <input type="text" id="spouseNameField" name="spouseName" readonly placeholder="سيظهر الاسم تلقائياً بعد إدخال رقم التعريف">
+        <div class="small-note" id="spouseStatusMessage" style="display:none; color: #dc3545; margin-top: 5px;"></div>
+      </div>
+    </div>
+
+    <!-- الصف 9: الاسم الكامل للزوج(ة) - متقاعد (يظهر فقط عند اختيار متقاعد) -->
+    <div class="row" id="spouseRetiredNameRow" style="display:none;">
+      <div class="col">
+        <label for="spouseRetiredNameField">الاسم الكامل للزوج(ة) - متقاعد</label>
+        <input type="text" id="spouseRetiredNameField" name="spouseRetiredName" placeholder="أدخل الاسم الكامل (حروف عربية فقط)">
+      </div>
+    </div>
+
+    <!-- الصف 9: الكفالة العائلية -->
+    <div class="row">
+      <div class="col">
+        <label for="familySponsorshipField">الكفالة العائلية</label>
+        <select id="familySponsorshipField" name="familySponsorship" required>
+          <option value="">اختر</option>
+          <option value="نعم">نعم</option>
+          <option value="لا">لا</option>
+        </select>
+      </div>
+      <div class="col-6" id="sponsoredCountCol" style="display:none;">
+        <label for="sponsoredCountField">عدد الأفراد المكفولين</label>
+        <input type="number" id="sponsoredCountField" name="sponsoredCount" min="0" placeholder="أدخل العدد">
+      </div>
+    </div>
+
+    <!-- الصف 13: الوجهة -->
+    <div class="row">
+      <div class="col">
+        <label for="destinationField">الوجهة</label>
+        <select id="destinationField" name="destination" required>
+          <option value="">اختر الوجهة</option>
+          <option value="الجزائر">الجزائر</option>
+          <option value="وهران">وهران</option>
+          <option value="عنابة">عنابة</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- الصف 14: الفوج (يعتمد على الوجهة) -->
+    <div class="row" id="groupRow" style="display:none;">
+      <div class="col">
+        <label for="groupField">الفوج</label>
+        <select id="groupField" name="group" required>
+          <option value="">اختر الفوج</option>
+        </select>
+      </div>
+    </div>
+
+    <button type="button" onclick="submitNewForm()">تأكيد التسجيل</button>
+  </form>
+</div>
+
+
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyAkQz9pB2ZNlYIvdlTRvi4try3D8LLXS4g",
+  authDomain: "databaseemploye.firebaseapp.com",
+  projectId: "databaseemploye",
+  storageBucket: "databaseemploye.firebasestorage.app",
+  messagingSenderId: "408231477466",
+  appId: "1:408231477466:web:e3bf5bd3eaca7cdcd3a5e3",
+  measurementId: "G-DW8QJ5B231"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbyR6ufwjpiaQ5OcMWhW355FIt2ywDxCLzrQ79sNM-MO8mXKjBcUwB9mm8vbrnz3fPsc/exec";
+
+// يمكن تعديل بيانات الشعار والوصل من هذا الكائن بحسب متطلبات اللجنة
+const receiptBranding = {
+  logoUrl: "https://lh3.googleusercontent.com/d/1AOSzlvuRb-fAO0bqvo412HcHTfpRAX15",
+  govTitle: "الجمهورية الجزائرية الديمقراطية الشعبية",
+  ministry: "وزارة التربية الوطنية",
+  directorate: "مديرية التربية لولاية توقرت",
+  committee: "اللجنة الوطنية للخدمات الاجتماعية لعمال التربية",
+  service: "اللجنة الولائية للخدمات الإجتماعية لعمال التربية لولاية توقرت",
+  addressLine: "المقر: حي خميستي، توقرت",
+  contactLine: "الهاتف: 91 39 98 030       - البريد: cwostetggt55@gmail.com"
+};
+
+
+
+
+
+
+
+function validateNumber(input) {
+  input.value = input.value.replace(/\D/g, '');
+  if (input.value.length > 16) input.value = input.value.slice(0, 16);
+}
+
+// دالة لتوليد سطر معلومات الزوج(ة) بناءً على الصفة
+function generateSpouseInfoLine(data) {
+  const spouseStatus = data.spouseStatus || '';
+  // دعم كلا الحالتين: spouseId (للمتقاعدين) و spouseEmpId (للموظفين)
+  const spouseId = data.spouseId || data.spouseEmpId || '';
+  const spouseName = data.spouseName || '';
+  const spouseRetiredName = data.spouseRetiredName || '';
+  
+  // تحديد الاسم الكامل للزوج(ة)
+  const finalSpouseName = spouseStatus === "موظف(ة)" 
+    ? spouseName 
+    : (spouseStatus === "متقاعد(ة)" ? (spouseRetiredName || spouseName) : "");
+  
+  if (!spouseStatus && !finalSpouseName) {
+    return '';
+  }
+  
+  let spouseInfo = '';
+  
+  if (spouseStatus === "موظف(ة)") {
+    // إذا كان موظف، يظهر رقم التعريف والاسم الكامل
+    spouseInfo = `${spouseStatus ? `<b>صفة الزوج(ة):</b> ${spouseStatus}<br>` : ''}`;
+    if (spouseId) {
+      spouseInfo += `<b>رقم تعريف الزوج(ة):</b> ${spouseId}<br>`;
+    }
+    if (finalSpouseName) {
+      spouseInfo += `<b>الاسم الكامل للزوج(ة):</b> ${finalSpouseName}<br>`;
+    }
+  } else if (spouseStatus === "متقاعد(ة)") {
+    // إذا كان متقاعد، يظهر فقط الاسم الكامل (بدون رقم التعريف)
+    spouseInfo = `${spouseStatus ? `<b>صفة الزوج(ة):</b> ${spouseStatus}<br>` : ''}`;
+    if (finalSpouseName) {
+      spouseInfo += `<b>الاسم الكامل للزوج(ة):</b> ${finalSpouseName}<br>`;
+    }
+  } else {
+    // إذا لم تكن هناك صفة محددة، نعرض ما هو متاح
+    if (spouseStatus) {
+      spouseInfo = `<b>صفة الزوج(ة):</b> ${spouseStatus}<br>`;
+    }
+    if (spouseId) {
+      spouseInfo += `<b>رقم تعريف الزوج(ة):</b> ${spouseId}<br>`;
+    }
+    if (finalSpouseName) {
+      spouseInfo += `<b>الاسم الكامل للزوج(ة):</b> ${finalSpouseName}<br>`;
+    }
+  }
+  
+  return spouseInfo;
+}
+
+async function checkEmployee() {
+  const phoneInput = document.getElementById("phoneNumber");
+  const phoneValue = phoneInput.value.trim();
+  const phoneDigits = phoneValue.replace(/\s/g, '');
+
+  if (phoneDigits.length !== 10) {
+    Swal.fire({ icon: 'warning', title: 'خطأ', text: 'رقم الهاتف يجب أن يتكون من 10 أرقام' });
+    return;
+  }
+
+  Swal.fire({ title: 'جاري التحقق...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+  try {
+    // ✅ التحقق من وجود تسجيل سابق بناءً على رقم الهاتف
+    const params = new URLSearchParams();
+    params.append("action", "check_existing_by_phone");
+    params.append("phone", phoneDigits);
+    params.append("loanType", "retirees"); // نوع السلفة: متقاعدين
+
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: params
+    });
+    const result = await res.json();
+
+    Swal.close();
+
+    if (result.result === "exists") {
+      const d = result.data || {};
+      const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+      const dualSectorLine = isFamilyStatusRequiringChildren
+        ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+        : "";
+      const spouseInfoLine = generateSpouseInfoLine(d);
+      Swal.fire({
+        title: "⚠️ التسجيل موجود مسبقًا",
+        html: `
+          <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+            <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || '')}</span><br>
+            <b>اللقب:</b> ${d.lastName || ''}<br>
+            <b>الاسم:</b> ${d.name || ''}<br>
+            <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+            <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+            <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+            ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+            <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+            ${d.childrenCount ? `<b>عدد الأولاد:</b> ${d.childrenCount}<br>` : ''}
+            ${dualSectorLine}
+            ${spouseInfoLine}
+            <b>الكفالة العائلية:</b> ${d.familySponsorship || ''}<br>
+            ${d.sponsoredCount ? `<b>عدد الأفراد المكفولين:</b> ${d.sponsoredCount}<br>` : ''}
+            <b>الوجهة:</b> ${d.destination || d.trip || ''}<br>
+            ${d.group ? `<b>الفوج:</b> ${d.group}<br>` : ''}
+            <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+          </div>
+          <button type="button" class="receipt-download-btn" id="existingReceiptBtn">تحميل وصل التسجيل</button>`,
+        icon: "warning",
+        showCancelButton: true,
+        showDenyButton: true,
+        confirmButtonText: "تعديل البيانات",
+        denyButtonText: "حذف التسجيل",
+        cancelButtonText: "إغلاق",
+        confirmButtonColor: "#FFAD29",
+        denyButtonColor: "#dc3545",
+        didOpen: () => {
+          attachReceiptButton("existingReceiptBtn", d, {
+            actionSource: "عرض التسجيل المحفوظ",
+            registrationDate: d.date,
+            modificationDate: d.modificationDate
+          });
+        }
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // عرض الاستمارة مع البيانات للتعديل
+          showEditForm(phoneDigits, d);
+        } else if (result.isDenied) {
+          // حذف التسجيل
+          deleteRegistrationByPhone(phoneDigits);
+        }
+      });
+      return;
+    }
+
+    // 🟢 في حالة عدم وجود تسجيل سابق → عرض الاستمارة الجديدة
+    showNewForm(phoneDigits);
+
+  } catch (err) {
+    Swal.close();
+    Swal.fire("❌ خطأ", "تعذر التحقق من التسجيلات السابقة", "error");
+    console.error("check_existing error:", err);
+  }
+}
+
+
+function escapeHtml(str){ return String(str || '').replace(/[&<>"'`=\/]/g, function(s){ return '&#' + s.charCodeAt(0) + ';'; }); }
+
+// دالة لتحويل التاريخ من صيغة ISO إلى صيغة "HH:mm:ss ll YYYY-MM-DD"
+function formatDateFromISO(dateStr) {
+  if (!dateStr) return 'غير محدد';
+  
+  try {
+    let date;
+    
+    // التحقق إذا كان التاريخ بصيغة ISO (مثل: 2025-11-14T12:17:26.000Z)
+    if (dateStr.includes('T')) {
+      date = new Date(dateStr);
+    } else if (dateStr.includes('ll') && dateStr.includes('-') && dateStr.includes(':')) {
+      // إذا كان بصيغة "HH:mm:ss ll YYYY-MM-DD" نعيده كما هو
+      return dateStr;
+    } else if (dateStr.includes('-') && dateStr.includes(' ')) {
+      // إذا كان بصيغة "dd-MM-yyyy HH:mm:ss" نعيده كما هو
+      return dateStr;
+    } else {
+      // محاولة تحويله كتاريخ
+      date = new Date(dateStr);
+    }
+    
+    // التحقق من صحة التاريخ
+    if (isNaN(date.getTime())) {
+      return dateStr;
+    }
+    
+    // تحويل التاريخ إلى صيغة "HH:mm:ss ll YYYY-MM-DD"
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    const seconds = String(date.getSeconds()).padStart(2, '0');
+    
+    return `${hours}:${minutes}:${seconds} ll ${year}-${month}-${day}`;
+  } catch (err) {
+    return dateStr; // في حالة الخطأ، نعيد التاريخ الأصلي
+  }
+}
+
+function formatToDayMonthYear(dateStr) {
+  if (!dateStr && dateStr !== 0) return '';
+
+  // دعم كائنات Timestamp القادمة من فايربيز
+  if (typeof dateStr === 'object') {
+    if (typeof dateStr.toDate === 'function') {
+      return formatDateObject(dateStr.toDate());
+    }
+    if (typeof dateStr.seconds === 'number') {
+      const millis = dateStr.seconds * 1000 + Math.floor((dateStr.nanoseconds || 0) / 1e6);
+      return formatDateObject(new Date(millis));
+    }
+  }
+
+  const trimmed = String(dateStr).trim();
+  if (!trimmed) return '';
+  
+  // إذا كان بصيغة DD-MM-YYYY، أعده كما هو (هذا هو التنسيق المطلوب)
+  if (/^\d{2}-\d{2}-\d{4}$/.test(trimmed)) return trimmed;
+  
+  // إذا كان بصيغة YYYY-MM-DD، حوله مباشرة دون استخدام Date object
+  const isoMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    const [, year, month, day] = isoMatch;
+    return `${day}-${month}-${year}`;
+  }
+  
+  // إذا كان بصيغة MM-DD-YYYY، حوله إلى DD-MM-YYYY
+  const usMatch = trimmed.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (usMatch) {
+    const [, month, day, year] = usMatch;
+    // التحقق من أن الشهر صحيح (01-12)
+    const monthNum = parseInt(month);
+    const dayNum = parseInt(day);
+    if (monthNum >= 1 && monthNum <= 12 && dayNum >= 1 && dayNum <= 31) {
+      return `${day}-${month}-${year}`;
+    }
+  }
+  
+  // إذا كان بصيغة ISO مع الوقت، استخرج التاريخ مباشرة
+  if (trimmed.includes('T')) {
+    const isoDateMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+    if (isoDateMatch) {
+      const [, year, month, day] = isoDateMatch;
+      return `${day}-${month}-${year}`;
+    }
+  }
+  
+  // في الحالات الأخرى، أعد النص كما هو
+  return trimmed;
+}
+
+function formatDateObject(date) {
+  if (!(date instanceof Date) || isNaN(date.getTime())) return '';
+  
+  // استخدام UTC لتجنب مشاكل المنطقة الزمنية
+  const day = String(date.getUTCDate()).padStart(2, '0');
+  const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+  const year = date.getUTCFullYear();
+  return `${day}-${month}-${year}`;
+}
+
+// دالة خاصة لعرض التاريخ في الرسائل - تعرض التاريخ كما هو محفوظ
+function displayStoredDate(dateStr) {
+  if (!dateStr) return '';
+  
+  const trimmed = String(dateStr).trim();
+  
+  // إذا كان بصيغة DD-MM-YYYY، أعده كما هو
+  if (/^\d{2}-\d{2}-\d{4}$/.test(trimmed)) {
+    return trimmed;
+  }
+  
+  // إذا كان بصيغة أخرى، استخدم formatToDayMonthYear
+  return formatToDayMonthYear(trimmed);
+}
+
+/* ----- بيانات المؤسسات حسب الدائرة (متوسط / ثانوي) ----- 
+   يمكن توسيع هذا الكائن لاحقًا أو جلبه من ملف خارجي.
+*/
+window.institutionsByDaaira = {
+  "توقرت": {
+    "متوسط": [
+      { name: "متوسطة سعد بن أبي وقاص تقرت", code: "551201" },
+      { name: "متوسطة الإمام علي توقرت", code: "551202" },
+      { name: "متوسطة محمد الأمين العمودي تقرت", code: "551203" },
+      { name: "متوسطة الشيخ المقراني تبسبست", code: "551204" },
+      { name: "متوسطة بن هدية المدني النزلة", code: "551205" },
+      { name: "متوسطة عبد الحميد بن باديس توقرت", code: "551206" },
+      { name: "متوسطة حمزة بن عبد المطلب الزاوية العابدية", code: "551207" },
+      { name: "متوسطة نصرات حشاني تبسبست", code: "551208" },
+      { name: "متوسطة عيسات ايدير البهجة تبسبست", code: "551209" },
+      { name: "متوسطة تجيني محمد عين الصحراء النزلة", code: "551210" },
+      { name: "متوسطة ابن رشد حي العرقوب توقرت", code: "551211" },
+      { name: "متوسطة رضا حوحو الزاوية العابدية", code: "551212" },
+      { name: "متوسطة ميعادي فخر الدين النزلة", code: "551213" },
+      { name: "متوسطة عطالي محمد الصغير سيدي مهدي النزلة", code: "551214" },
+      { name: "متوسطة محمد عمران بوليفة حي الرمال توقرت", code: "551215" },
+      { name: "متوسطة عبد المؤمن بن علي النزلة", code: "551216" },
+      { name: "متوسطة بن الزاوي علي تبسبست", code: "551217" },
+      { name: "متوسطة البشير الابراهيمي توقرت", code: "551218" },
+      { name: "متوسطة حي 5 جويلية الزاوية العابدية", code: "551219" },
+      { name: "متوسطة بن حيزية عبد الله عين الصحراء 1 النزلة", code: "551220" },
+      { name: "متوسطة بن قلية محمد الزاوية العابدية", code: "551221" },
+      { name: "متوسطة تمرني محمد توقرت", code: "551222" },
+      { name: "متوسطة شاوش محمد تبسبست", code: "551223" },
+      { name: "متوسطة المجاهد التجاني الصادق النزلة", code: "551224" },
+      { name: "متوسطة خروبي محمد لخضر النزلة", code: "551225" },
+      { name: "متوسطة المجاهد سبقاق العيد توقرت", code: "551226" },
+      { name: "متوسطة دقعة الطاهر تبسبست", code: "551227" },
+      { name: "متوسطة بدودة معمر بن علي النزلة", code: "551228" },
+      { name: "متوسطة داشر الحاج حي المستقبل توقرت", code: "551229" },
+      { name: "متوسطة المجاهد رواص محمد حي المستقبل توقرت", code: "551230" },
+      { name: "متوسطة المجاهد بوليفة م العيدحي المستقبل توقرت", code: "551231" },
+      { name: "متوسطة المجاهد عماري السايححي المستقبل توقرت", code: "551232" }
+    ],
+    "ثانوي": [
+      { name: "ثانوية الأمير عبد القادر توقرت", code: "551101" },
+      { name: "ثانوية عبد الرحمان الكواكبي تبسبست", code: "551102" },
+      { name: "ثانوية الحسن بن الهيثم النزلة", code: "551103" },
+      { name: "ثانوية البشير الابراهيمي تبسبست", code: "551104" },
+      { name: "ثانوية هواري بومدين الزاوية العابدية", code: "551105" },
+      { name: "ثانوية أبو بكر بلقايد النزلة", code: "551106" },
+      { name: "ثانوية لزهاري تونسي الزاوية العابدية", code: "551107" },
+      { name: "ثانوية بوخاري عبد المالك النزلة", code: "551108" },
+      { name: "ثانوية عبودة علي -حي المستقبل - توقرت", code: "551109" },
+      { name: "ثانوية مسغوني م الصالح - حي المستقبل", code: "551110" }
+    ]
+  },
+
+  "الحجيرة": {
+    "متوسط": [
+      { name: "متوسطة ابن سينا الحجيرة", code: "552201" },
+      { name: "متوسطة لخضاري لخضر العالية", code: "552202" },
+      { name: "متوسطة زوابري مسعود لقراف الحجيرة", code: "552203" },
+      { name: "متوسطة السايح بن عيسى محمد السايح العالية", code: "552204" },
+      { name: "متوسطة بن شويحة حمزة الحجيرة", code: "552205" },
+      { name: "متوسطة شلغوم بشير الشقة -العالية-", code: "552206" },
+      { name: "المجاهد شعيب الأخضر الحجيرة", code: "552206" }
+    ],
+    "ثانوي": [
+      { name: "ثانوية طارق بن زياد الحجيرة", code: "552101" },
+      { name: "ثانوية بساسي محمد الصغير العالية", code: "552102" },
+      { name: "ثانوية لحسيني محمد الحجيرة", code: "552103" },
+      { name: "ثانوية بالضياف محمد لقراف الحجيرة", code: "552104" }
+    ]
+  },
+
+  "الطيبات": {
+    "متوسط": [
+      { name: "متوسطة أحمد زبانة الطيبات", code: "553201" },
+      { name: "متوسطة موسى بن نصير المنقر", code: "553202" },
+      { name: "متوسطة طارق بن زياد بن ناصر", code: "553203" },
+      { name: "متوسطة نتاري محمد الدليلعي الطيبات", code: "553204" },
+      { name: "متوسطة العقون محمد الكبير الطيبات", code: "553205" },
+      { name: "متوسطة معمري محمد بن ناصر", code: "553206" },
+      { name: "متوسطة العيد زقرير المنقر", code: "553207" },
+      { name: "متوسطة بلعجال أحمد الخبنة الطيبات", code: "553208" },
+      { name: "متوسطة المجاهد الخذير أحمد المنقر", code: "553209" },
+      { name: "متوسطة المجاهد رابحي العيد المنقر", code: "553210" },
+      { name: "متوسطة المجاهد بكاري ع القادر دليليعي الطيبات", code: "553211" }
+    ],
+    "ثانوي": [
+      { name: "ثانوية ابن رشيق القيرواني الطيبات", code: "553101" },
+      { name: "ثانوية المنقر - دقعة علي المنقر", code: "553102" },
+      { name: "ثانوية عبيد أحمد بن ناصر", code: "553103" },
+      { name: "ثانوية زقوني الصغير الدليليعي الطيبات", code: "553104" }
+    ]
+  },
+
+  "المقارين": {
+    "متوسط": [
+      { name: "متوسطة الفرابي المقارين", code: "554201" },
+      { name: "متوسطة طفحي مسعود سيدي سليمان", code: "554202" },
+      { name: "متوسطة بلحارث محمد السايح سيدي سليمان", code: "554203" },
+      { name: "متوسطة سوفي الهاشمي الطيبات", code: "554204" },
+      { name: "متوسطة الشهيد عبد الرحمان قوتال القصور المقارين", code: "554205" },
+      { name: "متوسطة الشهيد أحميدة بوحفص المقارين", code: "554206" },
+      { name: "متوسطة بركبية عبد الرزاق المقارين", code: "554207" },
+      { name: "متوسطة الشهيد تماسيني ع الرحمان لهريهيرة المقارين", code: "554208" }
+    ],
+    "ثانوي": [
+      { name: "ثانوية خالد بن الوليد المقارين", code: "554101" },
+      { name: "ثانوية بن عمر النوي سيدي سليمان", code: "554102" },
+      { name: "ثانوية عميش سعدون المقارين", code: "554103" }
+    ]
+  },
+
+  "تماسين": {
+    "متوسط": [
+      { name: "متوسطة عمر بن الخطاب تماسين", code: "555201" },
+      { name: "متوسطة مولاتي محمد السايح بلدة عمر", code: "555202" },
+      { name: "متوسطة أبو بكر الرازي البحور تماسين", code: "555203" },
+      { name: "متوسطة قوني محمد الطيب سيدي عامر تماسين", code: "555204" },
+      { name: "متوسطة معركة قرداش بلدة عمر", code: "555205" },
+      { name: "متوسطة محمد الصديق بن يحي حي الكدية تماسين", code: "555206" },
+      { name: "متوسطة بركة عبد الرزاق قوق بلدة عمر", code: "555207" },
+      { name: "متوسطة بدودة السايح تملاحت تماسين", code: "555208" },
+      { name: "متوسطة ع ابن باديس قوق بلدة عمر", code: "555209" }
+    ],
+    "ثانوي": [
+      { name: "ثانوية مفدي زكريا تماسين", code: "555101" },
+      { name: "ثانوية العيد بن الصحراوي بلدة عمر", code: "555102" },
+      { name: "ثانوية قويدري محمد العيد تماسين", code: "555103" },
+      { name: "ثانوية تجيني محمد لخضر بلدة عمر", code: "555104" },
+      { name: "ثانوية مالك بن نبي قوق", code: "555105" }
+    ]
+  }
+};
+
+/* ----- خريطة البلديات الأصلية (كما في كودك السابق) ----- */
+window.baladiyaMap = {
+  "توقرت": ["توقرت", "النزلة", "تبسبست", "الزاوية العابدية"],
+  "تماسين": ["تماسين", "بلدة عمر"],
+  "المقارين": ["المقارين", "سيدي سليمان"],
+  "الحجيرة": ["الحجيرة", "العالية"],
+  "الطيبات": ["الطيبات", "المنقر", "ابن ناصر"]
+};
+
+// متغير لتتبع وضع التعديل
+let isEditMode = false;
+let originalRegistrationDate = null; // تاريخ التسجيل الأصلي
+let originalModificationDate = null; // تاريخ التعديل الأصلي (إن وجد)
+let currentModificationDate = null; // تاريخ التعديل الحالي (الذي يتم إنشاؤه عند التعديل)
+let spouseLookupTimeout = null;
+
+function buildLoanFormTemplate({ title, personData, buttonText }) {
+  const formattedBirthDate = formatToDayMonthYear(personData.birthDate || '');
+  const formattedHireDate = formatToDayMonthYear(personData.hireDate || '');
+  return `
+    <h2 style="margin-bottom:12px;">${title}</h2>
+
+    <div class="row">
+      <div class="col">
+        <label for="empIdField">رقم التعريف</label>
+        <input type="text" id="empIdField" value="${escapeHtml(personData.empId || '')}" readonly>
+      </div>
+      <div class="col">
+        <label for="nameField">الاسم الكامل</label>
+        <input type="text" id="nameField" value="${escapeHtml(personData.name || '')}" readonly>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="birthDateField">تاريخ الميلاد</label>
+        <input type="text" id="birthDateField" value="${escapeHtml(formattedBirthDate)}" readonly>
+      </div>
+      <div class="col">
+        <label for="gradeField">الرتبة</label>
+        <input type="text" id="gradeField" value="${escapeHtml(personData.grade || '')}" readonly>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="placeField">مكان العمل</label>
+        <input type="text" id="placeField" value="${escapeHtml(personData.place || '')}" readonly>
+      </div>
+      <div class="col">
+        <label for="hireDateField">تاريخ التوظيف</label>
+        <input type="text" id="hireDateField" value="${escapeHtml(formattedHireDate)}" readonly>
+      </div>
+</div>
+
+    <div class="row">
+      <div class="col">
+        <label for="personalPhoneField">رقم الهاتف</label>
+        <input type="text" id="personalPhoneField" value="${escapeHtml(personData.personalPhone || '')}" placeholder="00 00 00 00 00" oninput="formatPhoneSimple(this)" dir="ltr">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="daairaField">دائرة العمل</label>
+        <select id="daairaField">
+          <option value="">اختر الدائرة</option>
+          <option value="توقرت">توقرت</option>
+          <option value="تماسين">تماسين</option>
+          <option value="المقارين">المقارين</option>
+          <option value="الحجيرة">الحجيرة</option>
+          <option value="الطيبات">الطيبات</option>
+        </select>
+      </div>
+      <div class="col">
+        <label for="baladiyaField">بلدية العمل</label>
+    <select id="baladiyaField">
+      <option value="">اختر البلدية</option>
+    </select>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="maritalStatusField">الحالة العائلية</label>
+        <select id="maritalStatusField">
+          <option value="">اختر الحالة</option>
+          <option value="أعزب(ة)">أعزب(ة)</option>
+          <option value="متزوج(ة)">متزوج(ة)</option>
+          <option value="مطلق(ة)">مطلق(ة)</option>
+        </select>
+      </div>
+      <div class="col" id="childrenCountWrapper" style="display:none;">
+        <label for="childrenCountField">عدد الأولاد</label>
+        <input type="number" id="childrenCountField" min="0" placeholder="أدخل العدد">
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="col" id="dualSectorWrapper" style="display:none;">
+        <label for="dualSectorField">ثنائي القطاع</label>
+        <select id="dualSectorField">
+          <option value="">اختر خيارًا</option>
+          <option value="لا">لا</option>
+          <option value="نعم">نعم</option>
+        </select>
+      </div>
+      <div class="col" id="spouseIdWrapper" style="display:none;">
+        <label for="spouseIdField">رقم التعريف الوظيفي للزوج(ة)</label>
+        <input type="text" id="spouseIdField" placeholder="أدخل رقم التعريف (16 رقمًا)" oninput="validateNumber(this)">
+      </div>
+    </div>
+
+    <div class="small-note" id="spouseStatusMessage" style="display:none;"></div>
+
+    <div id="spouseNameWrapper" style="display:none;">
+      <label for="spouseNameField">اسم الزوج(ة)</label>
+      <input type="text" id="spouseNameField" readonly>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label for="fileSeniorityField">أقدمية الملف</label>
+        <select id="fileSeniorityField">
+          <option value="">اختر نعم أو لا</option>
+          <option value="لا">لا</option>
+          <option value="نعم">نعم</option>
+        </select>
+      </div>
+      <div class="col" id="depositCountWrapper" style="display:none;">
+        <label for="depositCountField">عدد مرات إيداع الملف</label>
+        <input type="number" id="depositCountField" min="1" placeholder="أدخل العدد">
+      </div>
+    </div>
+    <div id="depositYearWrapper" class="deposit-year-block" style="display:none;">
+      <label for="depositYearSelect">سنة الإيداع (يمكنك اختيار أكثر من سنة)</label>
+      <select id="depositYearSelect">
+        <option value="">حدد السنة لإضافتها</option>
+        <option value="2020">2020</option>
+        <option value="2021">2021</option>
+        <option value="2022">2022</option>
+        <option value="2023">2023</option>
+        <option value="2024">2024</option>
+      </select>
+      <div id="depositYearTags" class="deposit-tags"></div>
+      <label for="depositYearField" class="selected-years-label">سنوات الإيداع المختارة</label>
+      <input type="text" id="depositYearField" readonly placeholder="لم يتم اختيار سنة بعد">
+      <div class="small-note" style="margin-top:6px;">اضغط على السنة لحذفها أو أضف سنة جديدة من القائمة</div>
+    </div>
+
+    <div class="small-note">تأكد من صحة البيانات قبل الإرسال</div>
+    <button id="submitBtn" onclick="submitForm()">${buttonText}</button>
+  `;
+}
+
+function showNewForm(phoneDigits) {
+  isEditMode = false;
+  originalRegistrationDate = null;
+  originalModificationDate = null;
+  currentModificationDate = null;
+  
+  const container = document.getElementById("mainContainer");
+  const formattedPhone = formatPhoneNumber(phoneDigits);
+  
+  container.innerHTML = `
+    <h2 style="margin-bottom:12px; color: #000; text-align: center;">استمارة تسجيل المتقاعدين والأرامل في المخيمات</h2>
+    
+    <form id="empForm">
+      <!-- الصف 1: رقم الهاتف -->
+      <div class="row">
+        <div class="col">
+          <label for="phoneField">رقم الهاتف</label>
+          <input type="tel" id="phoneField" name="phone" value="${formattedPhone}" readonly dir="ltr">
+        </div>
+      </div>
+
+      <!-- الصف 2: اللقب والاسم -->
+      <div class="row">
+        <div class="col">
+          <label for="lastNameField">اللقب</label>
+          <input type="text" id="lastNameField" name="lastName" required>
+        </div>
+        <div class="col">
+          <label for="nameField">الاسم</label>
+          <input type="text" id="nameField" name="name" required>
+        </div>
+      </div>
+
+      <!-- الصف 3: تاريخ الميلاد -->
+      <div class="row">
+        <div class="col">
+          <label for="birthDateField">تاريخ الميلاد</label>
+          <input type="date" id="birthDateField" name="birthDate" required>
+        </div>
+      </div>
+
+      <!-- الصف 4: دائرة الإقامة وبلدية الإقامة -->
+      <div class="row">
+        <div class="col">
+          <label for="daairaField">دائرة الإقامة</label>
+          <select id="daairaField" name="daaira" required>
+            <option value="">اختر الدائرة</option>
+            <option value="توقرت">توقرت</option>
+            <option value="تماسين">تماسين</option>
+            <option value="المقارين">المقارين</option>
+            <option value="الحجيرة">الحجيرة</option>
+            <option value="الطيبات">الطيبات</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="baladiyaField">بلدية الإقامة</label>
+          <select id="baladiyaField" name="baladiya" required>
+            <option value="">اختر البلدية</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 5: الصفة -->
+      <div class="row">
+        <div class="col">
+          <label for="statusField">الصفة</label>
+          <select id="statusField" name="status" required>
+            <option value="">اختر الصفة</option>
+            <option value="متقاعد(ة)">متقاعد(ة)</option>
+            <option value="أرمل(ة)">أرمل(ة)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 6: الحالة العائلية -->
+      <div class="row">
+        <div class="col">
+          <label for="maritalStatusField">الحالة العائلية</label>
+          <select id="maritalStatusField" name="maritalStatus" required>
+            <option value="">اختر الحالة العائلية</option>
+            <option value="أعزب(ة)">أعزب(ة)</option>
+            <option value="متزوج(ة)">متزوج(ة)</option>
+            <option value="مطلق(ة)">مطلق(ة)</option>
+          </select>
+        </div>
+        <div class="col-6" id="childrenCountCol" style="display:none;">
+          <label for="childrenCountField">عدد الأولاد</label>
+          <input type="number" id="childrenCountField" name="childrenCount" min="0" placeholder="أدخل العدد">
+        </div>
+      </div>
+
+      <!-- الصف 6: ثنائي القطاع وصفة الزوج(ة) (يظهر فقط عند اختيار متزوج أو مطلق) -->
+      <div class="row" id="dualSectorRow" style="display:none;">
+        <div class="col-6">
+          <label for="dualSectorField">ثنائي القطاع</label>
+          <select id="dualSectorField" name="dualSector">
+            <option value="">اختر</option>
+            <option value="نعم">نعم</option>
+            <option value="لا">لا</option>
+          </select>
+        </div>
+        <div class="col-6" id="spouseStatusCol" style="display:none;">
+          <label for="spouseStatusField">صفة الزوج(ة)</label>
+          <select id="spouseStatusField" name="spouseStatus">
+            <option value="">اختر</option>
+            <option value="موظف(ة)">موظف(ة)</option>
+            <option value="متقاعد(ة)">متقاعد(ة)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 7: رقم تعريف الزوج(ة) (يظهر فقط عند اختيار موظف في نفس الصف) -->
+      <div class="row" id="spouseIdRow" style="display:none;">
+        <div class="col-6"></div>
+        <div class="col-6">
+          <label for="spouseIdField">رقم تعريف الزوج(ة)</label>
+          <input type="text" id="spouseIdField" name="spouseId" placeholder="أدخل رقم التعريف (16 رقمًا)" oninput="validateNumber(this)" maxlength="16">
+        </div>
+      </div>
+
+      <!-- الصف 8: الاسم الكامل للزوج(ة) - موظف (يظهر فقط عند اختيار موظف) -->
+      <div class="row" id="spouseNameRow" style="display:none;">
+        <div class="col">
+          <label for="spouseNameField">الاسم الكامل للزوج(ة) - موظف</label>
+          <input type="text" id="spouseNameField" name="spouseName" readonly placeholder="سيظهر الاسم تلقائياً بعد إدخال رقم التعريف">
+          <div class="small-note" id="spouseStatusMessage" style="display:none; color: #dc3545; margin-top: 5px;"></div>
+        </div>
+      </div>
+
+      <!-- الصف 9: الاسم الكامل للزوج(ة) - متقاعد (يظهر فقط عند اختيار متقاعد) -->
+      <div class="row" id="spouseRetiredNameRow" style="display:none;">
+        <div class="col">
+          <label for="spouseRetiredNameField">الاسم الكامل للزوج(ة) - متقاعد</label>
+          <input type="text" id="spouseRetiredNameField" name="spouseRetiredName" placeholder="أدخل الاسم الكامل (حروف عربية فقط)">
+        </div>
+      </div>
+
+      <!-- الصف 10: الكفالة العائلية -->
+      <div class="row">
+        <div class="col">
+          <label for="familySponsorshipField">الكفالة العائلية</label>
+          <select id="familySponsorshipField" name="familySponsorship" required>
+            <option value="">اختر</option>
+            <option value="نعم">نعم</option>
+            <option value="لا">لا</option>
+          </select>
+        </div>
+        <div class="col-6" id="sponsoredCountCol" style="display:none;">
+          <label for="sponsoredCountField">عدد الأفراد المكفولين</label>
+          <input type="number" id="sponsoredCountField" name="sponsoredCount" min="0" placeholder="أدخل العدد">
+        </div>
+      </div>
+
+      <!-- الصف 13: الوجهة -->
+      <div class="row">
+        <div class="col">
+          <label for="destinationField">الوجهة</label>
+          <select id="destinationField" name="destination" required>
+            <option value="">اختر الوجهة</option>
+            <option value="الجزائر">الجزائر</option>
+            <option value="وهران">وهران</option>
+            <option value="عنابة">عنابة</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 14: الفوج (يعتمد على الوجهة) -->
+      <div class="row" id="groupRow" style="display:none;">
+        <div class="col">
+          <label for="groupField">الفوج</label>
+          <select id="groupField" name="group" required>
+            <option value="">اختر الفوج</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" onclick="submitNewForm()">تأكيد التسجيل</button>
+    </form>
+  `;
+  
+  // تهيئة قائمة البلديات
+  const daairaField = document.getElementById("daairaField");
+  if (daairaField) {
+    daairaField.addEventListener("change", () => updateBaladiya());
+  }
+  
+  // إضافة event listener على حقول الاسم واللقب لقبول الحروف العربية فقط
+  const lastNameField = document.getElementById("lastNameField");
+  const nameField = document.getElementById("nameField");
+  if (lastNameField) {
+    lastNameField.addEventListener("input", function() { allowArabicOnly(this); });
+    lastNameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  if (nameField) {
+    nameField.addEventListener("input", function() { allowArabicOnly(this); });
+    nameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  
+  // معالجة الحالة العائلية
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  if (maritalStatusField) {
+    maritalStatusField.addEventListener("change", toggleMaritalFields);
+  }
+  
+  // معالجة ثنائي القطاع
+  const dualSectorField = document.getElementById("dualSectorField");
+  if (dualSectorField) {
+    dualSectorField.addEventListener("change", toggleDualSectorFields);
+  }
+  
+  // معالجة الكفالة العائلية
+  const familySponsorshipField = document.getElementById("familySponsorshipField");
+  if (familySponsorshipField) {
+    // حفظ القيمة السابقة لتجنب إظهار الرسالة عند التحميل
+    familySponsorshipField.dataset.previousValue = familySponsorshipField.value || "";
+    familySponsorshipField.addEventListener("change", toggleFamilySponsorshipFields);
+  }
+  
+  // معالجة الوجهة
+  const destinationField = document.getElementById("destinationField");
+  if (destinationField) {
+    destinationField.addEventListener("change", updateGroupOptions);
+  }
+  
+  // معالجة صفة الزوج
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  if (spouseStatusField) {
+    spouseStatusField.addEventListener("change", toggleSpouseStatusFields);
+  }
+  
+  // معالجة رقم تعريف الزوج
+  const spouseIdField = document.getElementById("spouseIdField");
+  if (spouseIdField) {
+    spouseIdField.addEventListener("blur", verifySpouseInFirebase);
+    spouseIdField.addEventListener("input", handleSpouseInput);
+  }
+  
+  // معالجة الاسم الكامل للزوج - موظف (للقراءة فقط)
+  const spouseNameField = document.getElementById("spouseNameField");
+  if (spouseNameField) {
+    spouseNameField.readOnly = true;
+  }
+  
+  // معالجة الاسم الكامل للزوج - متقاعد (يدوياً)
+  const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+  if (spouseRetiredNameField) {
+    spouseRetiredNameField.addEventListener("input", function() { 
+      allowArabicOnly(this); 
+    });
+    spouseRetiredNameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  
+  // تهيئة الحقول المعتمدة
+  toggleMaritalFields();
+  toggleDualSectorFields();
+  toggleFamilySponsorshipFields(false); // false = لا تظهر الرسالة عند التهيئة
+  updateGroupOptions();
+}
+
+function showForm(empId, data) {
+  isEditMode = false;
+  // إعادة تعيين التواريخ عند فتح نموذج تسجيل جديد
+  originalRegistrationDate = null;
+  originalModificationDate = null;
+  currentModificationDate = null;
+  const container = document.getElementById("mainContainer");
+  container.innerHTML = buildLoanFormTemplate({
+    title: "استمارة تسجيل المتقاعدين والأرامل في المخيمات",
+    personData: {
+      empId,
+      name: data.name || '',
+      birthDate: data.diz || '',
+      grade: data.grade || '',
+      place: data.place || '',
+      hireDate: data.dtw || '',
+      personalPhone: ''
+    },
+    buttonText: "تسجيل"
+  });
+
+  initializeForm();
+}
+
+// دالة لتهيئة الاستمارة
+function initializeForm() {
+  const daairaField = document.getElementById("daairaField");
+  if (daairaField) {
+    daairaField.addEventListener("change", () => updateBaladiya());
+  }
+
+  const maritalField = document.getElementById("maritalStatusField");
+  if (maritalField) {
+    maritalField.addEventListener("change", toggleChildrenField);
+  }
+
+  const dualField = document.getElementById("dualSectorField");
+  if (dualField) {
+    dualField.addEventListener("change", toggleDualSector);
+  }
+
+  const fileSeniorityField = document.getElementById("fileSeniorityField");
+  if (fileSeniorityField) {
+    fileSeniorityField.addEventListener("change", toggleFileSeniority);
+  }
+
+  const spouseIdField = document.getElementById("spouseIdField");
+  if (spouseIdField) {
+    spouseIdField.addEventListener("blur", verifySpouseInFirebase);
+    spouseIdField.addEventListener("input", handleSpouseInput);
+  }
+
+  toggleChildrenField();
+  toggleDualSector();
+  toggleFileSeniority(false); // false = لا تظهر الرسالة عند التهيئة
+  setupDepositYearSelector();
+  resetDepositYearSelection();
+}
+
+// دالة لعرض الاستمارة في وضع التعديل
+function showEditForm(phoneDigits, existingData) {
+  isEditMode = true;
+  originalRegistrationDate = existingData.date || null;
+  originalModificationDate = existingData.modificationDate || null;
+  
+  const container = document.getElementById("mainContainer");
+  const formattedPhone = formatPhoneNumber(existingData.personalPhone || phoneDigits);
+  
+  // تحويل تاريخ الميلاد من أي صيغة إلى YYYY-MM-DD للـ input type="date"
+  let birthDateValue = "";
+  if (existingData.birthDate) {
+    const birthDateStr = String(existingData.birthDate).trim();
+    // إذا كان بصيغة ISO (مثل: 2025-11-03T23:00:00.000Z)
+    if (birthDateStr.includes('T')) {
+      const date = new Date(birthDateStr);
+      if (!isNaN(date.getTime())) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        birthDateValue = `${year}-${month}-${day}`;
+      }
+    } 
+    // إذا كان بصيغة DD-MM-YYYY
+    else if (/^\d{2}-\d{2}-\d{4}$/.test(birthDateStr)) {
+      const birthParts = birthDateStr.split('-');
+      if (birthParts.length === 3) {
+        birthDateValue = `${birthParts[2]}-${birthParts[1]}-${birthParts[0]}`;
+      }
+    }
+    // إذا كان بصيغة YYYY-MM-DD
+    else if (/^\d{4}-\d{2}-\d{2}$/.test(birthDateStr)) {
+      birthDateValue = birthDateStr;
+    }
+  }
+  
+  container.innerHTML = `
+    <h2 style="margin-bottom:12px; color: #000; text-align: center;">تعديل بيانات تسجيل المتقاعدين والأرامل في المخيمات</h2>
+    
+    <form id="empForm">
+      <!-- الصف 1: رقم الهاتف -->
+      <div class="row">
+        <div class="col">
+          <label for="phoneField">رقم الهاتف</label>
+          <input type="tel" id="phoneField" name="phone" value="${formattedPhone}" readonly dir="ltr">
+        </div>
+      </div>
+
+      <!-- الصف 2: اللقب والاسم -->
+      <div class="row">
+        <div class="col">
+          <label for="lastNameField">اللقب</label>
+          <input type="text" id="lastNameField" name="lastName" value="${escapeHtml(existingData.lastName || '')}" required>
+        </div>
+        <div class="col">
+          <label for="nameField">الاسم</label>
+          <input type="text" id="nameField" name="name" value="${escapeHtml(existingData.name || '')}" required>
+        </div>
+      </div>
+
+      <!-- الصف 3: تاريخ الميلاد -->
+      <div class="row">
+        <div class="col">
+          <label for="birthDateField">تاريخ الميلاد</label>
+          <input type="date" id="birthDateField" name="birthDate" value="${birthDateValue}" required>
+        </div>
+      </div>
+
+      <!-- الصف 4: دائرة الإقامة وبلدية الإقامة -->
+      <div class="row">
+        <div class="col">
+          <label for="daairaField">دائرة الإقامة</label>
+          <select id="daairaField" name="daaira" required>
+            <option value="">اختر الدائرة</option>
+            <option value="توقرت">توقرت</option>
+            <option value="تماسين">تماسين</option>
+            <option value="المقارين">المقارين</option>
+            <option value="الحجيرة">الحجيرة</option>
+            <option value="الطيبات">الطيبات</option>
+          </select>
+        </div>
+        <div class="col">
+          <label for="baladiyaField">بلدية الإقامة</label>
+          <select id="baladiyaField" name="baladiya" required>
+            <option value="">اختر البلدية</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 5: الصفة -->
+      <div class="row">
+        <div class="col">
+          <label for="statusField">الصفة</label>
+          <select id="statusField" name="status" required>
+            <option value="">اختر الصفة</option>
+            <option value="متقاعد(ة)">متقاعد(ة)</option>
+            <option value="أرمل(ة)">أرمل(ة)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 6: الحالة العائلية -->
+      <div class="row">
+        <div class="col">
+          <label for="maritalStatusField">الحالة العائلية</label>
+          <select id="maritalStatusField" name="maritalStatus" required>
+            <option value="">اختر الحالة العائلية</option>
+            <option value="أعزب(ة)">أعزب(ة)</option>
+            <option value="متزوج(ة)">متزوج(ة)</option>
+            <option value="مطلق(ة)">مطلق(ة)</option>
+          </select>
+        </div>
+        <div class="col-6" id="childrenCountCol" style="display:none;">
+          <label for="childrenCountField">عدد الأولاد</label>
+          <input type="number" id="childrenCountField" name="childrenCount" min="0" placeholder="أدخل العدد" value="${existingData.childrenCount || ''}">
+        </div>
+      </div>
+
+      <!-- الصف 6: ثنائي القطاع وصفة الزوج(ة) (يظهر فقط عند اختيار متزوج أو مطلق) -->
+      <div class="row" id="dualSectorRow" style="display:none;">
+        <div class="col-6">
+          <label for="dualSectorField">ثنائي القطاع</label>
+          <select id="dualSectorField" name="dualSector">
+            <option value="">اختر</option>
+            <option value="نعم">نعم</option>
+            <option value="لا">لا</option>
+          </select>
+        </div>
+        <div class="col-6" id="spouseStatusCol" style="display:none;">
+          <label for="spouseStatusField">صفة الزوج(ة)</label>
+          <select id="spouseStatusField" name="spouseStatus">
+            <option value="">اختر</option>
+            <option value="موظف(ة)">موظف(ة)</option>
+            <option value="متقاعد(ة)">متقاعد(ة)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 7: رقم تعريف الزوج(ة) (يظهر فقط عند اختيار موظف في نفس الصف) -->
+      <div class="row" id="spouseIdRow" style="display:none;">
+        <div class="col-6"></div>
+        <div class="col-6">
+          <label for="spouseIdField">رقم تعريف الزوج(ة)</label>
+          <input type="text" id="spouseIdField" name="spouseId" placeholder="أدخل رقم التعريف (16 رقمًا)" oninput="validateNumber(this)" maxlength="16" value="${existingData.spouseId || ''}">
+        </div>
+      </div>
+
+      <!-- الصف 8: الاسم الكامل للزوج(ة) - موظف (يظهر فقط عند اختيار موظف) -->
+      <div class="row" id="spouseNameRow" style="display:none;">
+        <div class="col">
+          <label for="spouseNameField">الاسم الكامل للزوج(ة) - موظف</label>
+          <input type="text" id="spouseNameField" name="spouseName" readonly value="${escapeHtml(existingData.spouseName || '')}" placeholder="${existingData.spouseName ? '' : 'سيظهر الاسم تلقائياً بعد إدخال رقم التعريف'}">
+          <div class="small-note" id="spouseStatusMessage" style="display:none; color: #dc3545; margin-top: 5px;"></div>
+        </div>
+      </div>
+
+      <!-- الصف 9: الاسم الكامل للزوج(ة) - متقاعد (يظهر فقط عند اختيار متقاعد) -->
+      <div class="row" id="spouseRetiredNameRow" style="display:none;">
+        <div class="col">
+          <label for="spouseRetiredNameField">الاسم الكامل للزوج(ة) - متقاعد</label>
+          <input type="text" id="spouseRetiredNameField" name="spouseRetiredName" placeholder="أدخل الاسم الكامل (حروف عربية فقط)" value="${escapeHtml((existingData.spouseStatus === 'متقاعد(ة)' && !existingData.spouseRetiredName && existingData.spouseName) ? existingData.spouseName : (existingData.spouseRetiredName || ''))}">
+        </div>
+      </div>
+
+      <!-- الصف 10: الكفالة العائلية -->
+      <div class="row">
+        <div class="col">
+          <label for="familySponsorshipField">الكفالة العائلية</label>
+          <select id="familySponsorshipField" name="familySponsorship" required>
+            <option value="">اختر</option>
+            <option value="نعم">نعم</option>
+            <option value="لا">لا</option>
+          </select>
+        </div>
+        <div class="col-6" id="sponsoredCountCol" style="display:none;">
+          <label for="sponsoredCountField">عدد الأفراد المكفولين</label>
+          <input type="number" id="sponsoredCountField" name="sponsoredCount" min="0" placeholder="أدخل العدد" value="${existingData.sponsoredCount || ''}">
+        </div>
+      </div>
+
+      <!-- الصف 13: الوجهة -->
+      <div class="row">
+        <div class="col">
+          <label for="destinationField">الوجهة</label>
+          <select id="destinationField" name="destination" required>
+            <option value="">اختر الوجهة</option>
+            <option value="الجزائر">الجزائر</option>
+            <option value="وهران">وهران</option>
+            <option value="عنابة">عنابة</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- الصف 14: الفوج (يعتمد على الوجهة) -->
+      <div class="row" id="groupRow" style="display:none;">
+        <div class="col">
+          <label for="groupField">الفوج</label>
+          <select id="groupField" name="group" required>
+            <option value="">اختر الفوج</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" onclick="submitNewForm()">حفظ التعديلات</button>
+    </form>
+  `;
+  
+  // تهيئة قائمة البلديات وملء البيانات
+  const daairaField = document.getElementById("daairaField");
+  const baladiyaField = document.getElementById("baladiyaField");
+  const destinationField = document.getElementById("destinationField");
+  const groupField = document.getElementById("groupField");
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  const dualSectorField = document.getElementById("dualSectorField");
+  const familySponsorshipField = document.getElementById("familySponsorshipField");
+  
+  if (daairaField) {
+    daairaField.value = existingData.daira || "";
+    daairaField.addEventListener("change", () => updateBaladiya());
+    updateBaladiya(existingData.baladiya || "");
+  }
+  
+  if (baladiyaField && existingData.baladiya) {
+    setTimeout(() => {
+      baladiyaField.value = existingData.baladiya || "";
+    }, 100);
+  }
+  
+  const statusField = document.getElementById("statusField");
+  if (statusField && existingData.status) {
+    statusField.value = existingData.status || "";
+  }
+  
+  if (maritalStatusField) {
+    maritalStatusField.value = existingData.maritalStatus || "";
+    maritalStatusField.addEventListener("change", toggleMaritalFields);
+  }
+  
+  if (dualSectorField) {
+    dualSectorField.value = existingData.dualSector || "";
+    dualSectorField.addEventListener("change", toggleDualSectorFields);
+  }
+  
+  if (familySponsorshipField) {
+    const sponsorshipValue = existingData.familySponsorship || "";
+    familySponsorshipField.value = sponsorshipValue;
+    // حفظ القيمة السابقة لتجنب إظهار الرسالة عند التحميل
+    familySponsorshipField.dataset.previousValue = sponsorshipValue;
+    familySponsorshipField.addEventListener("change", toggleFamilySponsorshipFields);
+  }
+  
+  if (destinationField) {
+    destinationField.value = existingData.destination || existingData.trip || "";
+    destinationField.addEventListener("change", updateGroupOptions);
+  }
+  
+  if (groupField && existingData.group) {
+    setTimeout(() => {
+      groupField.value = existingData.group || "";
+    }, 200);
+  }
+  
+  // معالجة صفة الزوج
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  if (spouseStatusField) {
+    spouseStatusField.value = existingData.spouseStatus || "";
+    spouseStatusField.addEventListener("change", toggleSpouseStatusFields);
+  }
+  
+  // معالجة رقم تعريف الزوج
+  const spouseIdField = document.getElementById("spouseIdField");
+  if (spouseIdField) {
+    spouseIdField.addEventListener("blur", verifySpouseInFirebase);
+    spouseIdField.addEventListener("input", handleSpouseInput);
+  }
+  
+  // معالجة الاسم الكامل للزوج - موظف (للقراءة فقط)
+  const spouseNameField = document.getElementById("spouseNameField");
+  if (spouseNameField) {
+    spouseNameField.readOnly = true;
+  }
+  
+  // معالجة الاسم الكامل للزوج - متقاعد (يدوياً)
+  const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+  if (spouseRetiredNameField) {
+    spouseRetiredNameField.addEventListener("input", function() { 
+      allowArabicOnly(this); 
+    });
+    spouseRetiredNameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  
+  // إضافة event listener على حقول الاسم واللقب لقبول الحروف العربية فقط
+  const lastNameField = document.getElementById("lastNameField");
+  const nameField = document.getElementById("nameField");
+  if (lastNameField) {
+    lastNameField.addEventListener("input", function() { allowArabicOnly(this); });
+    lastNameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  if (nameField) {
+    nameField.addEventListener("input", function() { allowArabicOnly(this); });
+    nameField.addEventListener("paste", function(e) {
+      e.preventDefault();
+      const paste = (e.clipboardData || window.clipboardData).getData("text");
+      this.value = paste.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+    });
+  }
+  
+  // تهيئة الحقول المعتمدة (بدون مسح القيم)
+  toggleMaritalFields();
+  toggleDualSectorFields();
+  toggleSpouseStatusFields(false); // false = لا تمسح القيم عند التهيئة
+  toggleFamilySponsorshipFields(false); // false = لا تظهر الرسالة عند التحميل
+  
+  // ملء الحقول بعد إظهارها
+  setTimeout(() => {
+    // ملء عدد الأولاد
+    const childrenCountField = document.getElementById("childrenCountField");
+    if (childrenCountField && existingData.childrenCount !== undefined && existingData.childrenCount !== null) {
+      childrenCountField.value = existingData.childrenCount;
+    }
+    
+    // ملء رقم تعريف الزوج(ة)
+    const spouseIdField = document.getElementById("spouseIdField");
+    if (spouseIdField && existingData.spouseId) {
+      spouseIdField.value = existingData.spouseId;
+    }
+    
+    // ملء الاسم الكامل للزوج(ة) - موظف
+    const spouseNameField = document.getElementById("spouseNameField");
+    if (spouseNameField && existingData.spouseName) {
+      spouseNameField.value = existingData.spouseName;
+      spouseNameField.placeholder = "";
+    }
+    
+    // ملء الاسم الكامل للزوج(ة) - متقاعد
+    // إذا كان spouseStatus هو "متقاعد(ة)" وكان spouseName موجوداً وليس spouseRetiredName، استخدم spouseName
+    const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+    if (spouseRetiredNameField) {
+      const spouseStatus = existingData.spouseStatus || "";
+      if (spouseStatus === "متقاعد(ة)") {
+        // إذا كان متقاعد، استخدم spouseRetiredName إذا كان موجوداً، وإلا استخدم spouseName
+        const retiredName = existingData.spouseRetiredName || existingData.spouseName || "";
+        if (retiredName) {
+          spouseRetiredNameField.value = retiredName;
+        }
+      } else if (existingData.spouseRetiredName) {
+        // إذا كان هناك spouseRetiredName حتى لو لم يكن متقاعد، استخدمه
+        spouseRetiredNameField.value = existingData.spouseRetiredName;
+      }
+    }
+    
+    // ملء عدد الأفراد المكفولين
+    const sponsoredCountField = document.getElementById("sponsoredCountField");
+    if (sponsoredCountField && existingData.sponsoredCount !== undefined && existingData.sponsoredCount !== null) {
+      sponsoredCountField.value = existingData.sponsoredCount;
+    }
+  }, 100);
+  
+  updateGroupOptions();
+}
+
+/* عند تغيير الطور أو الدائرة - تحديث سلوك اسم المؤسسة والقوائم */
+function handleSpouseInput() {
+  // للاستمارة القديمة (السلف) - تحقق من ثنائي القطاع
+  const dualField = document.getElementById("dualSectorField");
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  
+  // للاستمارة الجديدة (المتقاعدين) - تحقق من الحالة العائلية
+  const isMarried = maritalStatusField && maritalStatusField.value === "متزوج(ة)";
+  const isDualSector = dualField && dualField.value === "نعم";
+  
+  // إذا لم يكن متزوجاً في استمارة المتقاعدين، لا تفعل شيئاً
+  if (maritalStatusField && !isMarried) {
+    const spouseNameField = document.getElementById("spouseNameField");
+    if (spouseNameField) spouseNameField.value = "";
+    return;
+  }
+  
+  // للاستمارة القديمة، تحقق من ثنائي القطاع
+  if (!maritalStatusField && !isDualSector) return;
+  
+  // للاستمارة الجديدة، تحقق من أن صفة الزوج هي موظف
+  if (maritalStatusField && spouseStatusField) {
+    const spouseStatus = spouseStatusField.value;
+    if (spouseStatus !== "موظف(ة)") {
+      return; // لا تتحقق إذا لم يكن موظف
+    }
+  }
+
+  const spouseIdField = document.getElementById("spouseIdField");
+  const statusMessage = document.getElementById("spouseStatusMessage");
+  const spouseNameWrapper = document.getElementById("spouseNameWrapper");
+  const spouseNameField = document.getElementById("spouseNameField");
+
+  if (!spouseIdField) return;
+
+  const value = spouseIdField.value.trim();
+
+  if (spouseNameWrapper) spouseNameWrapper.style.display = "none";
+  if (spouseNameField) spouseNameField.value = "";
+
+  if (!value) {
+    if (statusMessage) {
+      statusMessage.style.display = "none";
+      statusMessage.textContent = "";
+    }
+    if (spouseLookupTimeout) {
+      clearTimeout(spouseLookupTimeout);
+      spouseLookupTimeout = null;
+    }
+    return;
+  }
+
+  if (statusMessage) {
+    statusMessage.style.display = "block";
+    statusMessage.textContent = "⏳ جاري البحث عن معلومات الزوج(ة)...";
+  }
+
+  if (value.length < 16) {
+    if (spouseLookupTimeout) {
+      clearTimeout(spouseLookupTimeout);
+      spouseLookupTimeout = null;
+    }
+    return;
+  }
+
+  if (spouseLookupTimeout) {
+    clearTimeout(spouseLookupTimeout);
+  }
+  spouseLookupTimeout = setTimeout(() => {
+    spouseLookupTimeout = null;
+    verifySpouseInFirebase();
+  }, 400);
+}
+
+function toggleChildrenField() {
+  const maritalField = document.getElementById("maritalStatusField");
+  const wrapper = document.getElementById("childrenCountWrapper");
+  const childrenField = document.getElementById("childrenCountField");
+  const dualSectorWrapper = document.getElementById("dualSectorWrapper");
+  const dualSectorField = document.getElementById("dualSectorField");
+  const spouseIdWrapper = document.getElementById("spouseIdWrapper");
+  const spouseIdField = document.getElementById("spouseIdField");
+  const spouseNameWrapper = document.getElementById("spouseNameWrapper");
+  const spouseNameField = document.getElementById("spouseNameField");
+  const statusMessage = document.getElementById("spouseStatusMessage");
+  if (!maritalField || !wrapper || !childrenField) return;
+
+  const needsChildren = ["متزوج(ة)", "مطلق(ة)"].includes(maritalField.value);
+  wrapper.style.display = needsChildren ? "block" : "none";
+
+  if (!needsChildren) {
+    childrenField.value = "";
+  }
+
+  if (dualSectorWrapper) {
+    const showDualSector = ["متزوج(ة)", "مطلق(ة)"].includes(maritalField.value);
+    dualSectorWrapper.style.display = showDualSector ? "block" : "none";
+
+    if (!showDualSector) {
+      if (dualSectorField) dualSectorField.value = "";
+      if (spouseIdWrapper) spouseIdWrapper.style.display = "none";
+      if (spouseIdField) spouseIdField.value = "";
+      if (spouseNameWrapper) spouseNameWrapper.style.display = "none";
+      if (spouseNameField) spouseNameField.value = "";
+      if (statusMessage) {
+        statusMessage.style.display = "none";
+        statusMessage.textContent = "";
+    }
+    }
+  }
+}
+
+function toggleDualSector() {
+  const dualField = document.getElementById("dualSectorField");
+  const wrapper = document.getElementById("spouseIdWrapper");
+  const spouseIdField = document.getElementById("spouseIdField");
+  const spouseNameWrapper = document.getElementById("spouseNameWrapper");
+  const spouseNameField = document.getElementById("spouseNameField");
+  const statusMessage = document.getElementById("spouseStatusMessage");
+
+  if (!dualField || !wrapper || !spouseIdField || !spouseNameWrapper || !spouseNameField || !statusMessage) return;
+
+  if (dualField.value === "نعم") {
+    wrapper.style.display = "block";
+        } else {
+    wrapper.style.display = "none";
+    spouseIdField.value = "";
+    spouseNameWrapper.style.display = "none";
+    spouseNameField.value = "";
+    statusMessage.style.display = "none";
+    statusMessage.textContent = "";
+    if (spouseLookupTimeout) {
+      clearTimeout(spouseLookupTimeout);
+      spouseLookupTimeout = null;
+        }
+  }
+}
+
+function toggleFileSeniority(showAlert = true) {
+  const fileField = document.getElementById("fileSeniorityField");
+  const yearWrapper = document.getElementById("depositYearWrapper");
+  const yearSelect = document.getElementById("depositYearSelect");
+  const yearField = document.getElementById("depositYearField");
+  const countWrapper = document.getElementById("depositCountWrapper");
+  const countField = document.getElementById("depositCountField");
+  if (!fileField || !yearWrapper || !yearField) return;
+
+  const shouldShow = fileField.value === "نعم";
+  yearWrapper.style.display = shouldShow ? "block" : "none";
+  if (yearSelect) yearSelect.disabled = !shouldShow;
+  if (countWrapper) countWrapper.style.display = shouldShow ? "block" : "none";
+
+  if (!shouldShow) {
+    resetDepositYearSelection();
+    if (countField) countField.value = "";
+  } else {
+    // عرض رسالة منبثقة عند اختيار "نعم" فقط إذا كان showAlert = true
+    if (showAlert) {
+      Swal.fire({
+        icon: "info",
+        title: '<div style="font-size: 20px; font-weight: 700; color: #1a237e; margin-bottom: 8px;">🔔 تنبيه هام</div>',
+        html: `
+          <div style="text-align: right; direction: rtl; font-family: 'Cairo', sans-serif; padding: 5px 0;">
+            <div style="background: linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%); padding: 15px; border-radius: 10px; margin-bottom: 12px; border-right: 4px solid #2196f3;">
+              <p style="font-size: 14px; line-height: 1.8; margin: 0; color: #1565c0; font-weight: 500;">
+                <span style="font-size: 18px; margin-left: 6px;">📋</span>
+                يرجى التأكيد على إثبات تسجيلك في كل سنة صرّحت فيها بإيداع ملف، وذلك عبر تقديم وصل التسجيل الخاص بتلك السنة.
+              </p>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%); padding: 15px; border-radius: 10px; margin-bottom: 12px; border-right: 4px solid #f44336;">
+              <p style="font-size: 14px; line-height: 1.8; margin: 0; color: #c62828; font-weight: 600;">
+                <span style="font-size: 18px; margin-left: 6px;">⚠️</span>
+                عدم تقديم الإثبات يؤدي إلى إلغاء نقاط أقدمية الملف.
+              </p>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #fff3e0 0%, #fff8e1 100%); padding: 15px; border-radius: 10px; border-right: 4px solid #ff9800;">
+              <p style="font-size: 14px; line-height: 1.8; margin: 0; color: #e65100; font-weight: 600;">
+                <span style="font-size: 18px; margin-left: 6px;">✅</span>
+                كما يجب أن يكون عدد مرات إيداع الملف مطابقًا تمامًا لعدد سنوات الإيداع المختارة.
+              </p>
+            </div>
+          </div>
+        `,
+        confirmButtonText: '<span style="font-size: 15px; font-weight: 600;">فهمت</span>',
+        confirmButtonColor: "#2575fc",
+        width: "520px",
+        padding: "1.5rem",
+        customClass: {
+          popup: 'swal2-popup-custom',
+          title: 'swal2-title-custom'
+        }
+      });
+    }
+  }
+}
+
+function setupDepositYearSelector() {
+  const select = document.getElementById("depositYearSelect");
+  const tagsContainer = document.getElementById("depositYearTags");
+  if (select) {
+    select.addEventListener("change", () => {
+      const value = select.value;
+      if (!value) return;
+      addDepositYear(value);
+      select.value = "";
+    });
+  }
+  if (tagsContainer) {
+    tagsContainer.addEventListener("click", (event) => {
+      const target = event.target.closest("[data-year]");
+      if (!target || !target.classList.contains("tag-remove")) return;
+      const year = target.getAttribute("data-year");
+      removeDepositYear(year);
+    });
+  }
+}
+
+function getDepositYearValues() {
+  const field = document.getElementById("depositYearField");
+  if (!field) return [];
+  const data = field.dataset.years;
+  if (!data) return [];
+  try {
+    const parsed = JSON.parse(data);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return field.value
+      ? field.value.split(",").map(year => year.trim()).filter(Boolean)
+      : [];
+  }
+}
+
+function parseDepositYears(source) {
+  if (!source && source !== 0) return [];
+  if (Array.isArray(source)) {
+    return source.map(item => String(item).trim()).filter(Boolean);
+  }
+  return String(source)
+    .split(",")
+    .map(part => part.trim())
+    .filter(Boolean);
+}
+
+function setDepositYears(years = []) {
+  const field = document.getElementById("depositYearField");
+  if (!field) return;
+  const normalized = Array.from(new Set(years.map(year => String(year).trim()).filter(Boolean)));
+  field.dataset.years = JSON.stringify(normalized);
+  field.value = normalized.length ? normalized.join(", ") : "";
+  renderDepositYearTags(normalized);
+}
+
+function addDepositYear(year) {
+  const current = getDepositYearValues();
+  if (current.includes(year)) return;
+  current.push(year);
+  setDepositYears(current);
+}
+
+function removeDepositYear(year) {
+  const filtered = getDepositYearValues().filter(item => item !== year);
+  setDepositYears(filtered);
+}
+
+function resetDepositYearSelection() {
+  setDepositYears([]);
+}
+
+function renderDepositYearTags(years = []) {
+  const container = document.getElementById("depositYearTags");
+  if (!container) return;
+  if (!years.length) {
+    container.innerHTML = `<span class="small-note" style="border:none;margin-top:0;">لم يتم اختيار سنة</span>`;
+    return;
+  }
+  container.innerHTML = years.map(year => `
+    <span class="deposit-tag" data-year="${year}">
+      ${year}
+      <span class="tag-remove" data-year="${year}" role="button" aria-label="حذف السنة ${year}">✕</span>
+    </span>
+  `).join("");
+}
+
+async function verifySpouseInFirebase() {
+  const dualField = document.getElementById("dualSectorField");
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  
+  // للاستمارة الجديدة (المتقاعدين) - تحقق من الحالة العائلية
+  const isMarried = maritalStatusField && maritalStatusField.value === "متزوج(ة)";
+  const isDualSector = dualField && dualField.value === "نعم";
+  
+  // إذا لم يكن متزوجاً في استمارة المتقاعدين، لا تفعل شيئاً
+  if (maritalStatusField && !isMarried) {
+    const spouseNameField = document.getElementById("spouseNameField");
+    if (spouseNameField) spouseNameField.value = "";
+    return;
+  }
+  
+  // للاستمارة القديمة، تحقق من ثنائي القطاع
+  if (!maritalStatusField && !isDualSector) return;
+  
+  // للاستمارة الجديدة، تحقق من أن صفة الزوج هي موظف
+  if (maritalStatusField && spouseStatusField) {
+    const spouseStatus = spouseStatusField.value;
+    if (spouseStatus !== "موظف(ة)") {
+      return; // لا تتحقق إذا لم يكن موظف
+    }
+  }
+
+  const spouseIdField = document.getElementById("spouseIdField");
+  const statusMessage = document.getElementById("spouseStatusMessage");
+  const spouseNameWrapper = document.getElementById("spouseNameWrapper");
+  const spouseNameField = document.getElementById("spouseNameField");
+
+  if (!spouseIdField || !spouseNameField) return;
+
+  // تنظيف رقم التعريف - إزالة كل شيء ما عدا الأرقام
+  const spouseId = spouseIdField.value.replace(/\D/g, '').trim();
+  // تحديث قيمة الحقل بالرقم النظيف
+  if (spouseIdField.value !== spouseId) {
+    spouseIdField.value = spouseId;
+  }
+
+  // إعادة تعيين الحقل والرسالة
+  spouseNameField.value = "";
+  spouseNameField.placeholder = "سيظهر الاسم تلقائياً بعد إدخال رقم التعريف";
+  if (spouseNameWrapper) spouseNameWrapper.style.display = "none";
+  if (statusMessage) {
+    statusMessage.style.display = "none";
+    statusMessage.textContent = "";
+  }
+
+  if (!spouseId) {
+    // عند حذف الرقم، أعد تعيين الحقل
+    spouseNameField.placeholder = "سيظهر الاسم تلقائياً بعد إدخال رقم التعريف";
+    return;
+  }
+
+  if (spouseId.length !== 16) {
+    if (statusMessage) {
+      statusMessage.style.display = "block";
+      statusMessage.textContent = "يجب أن يتكون رقم التعريف من 16 رقمًا.";
+    }
+    spouseNameField.placeholder = "لم يتم العثور عليه";
+    return;
+  }
+
+  if (statusMessage) {
+    statusMessage.style.display = "block";
+    statusMessage.textContent = "جاري التحقق من الرقم...";
+  }
+
+  try {
+    let spouseData = null;
+    const docRef = db.collection("employeescom").doc(spouseId);
+    const docSnap = await docRef.get();
+
+    if (docSnap.exists) {
+      spouseData = docSnap.data();
+      } else {
+      const querySnap = await db.collection("employeescom")
+        .where("empId", "==", spouseId)
+        .limit(1)
+        .get();
+      if (!querySnap.empty) {
+        spouseData = querySnap.docs[0].data();
+      }
+    }
+
+    if (!spouseData) {
+      if (statusMessage) {
+        statusMessage.style.display = "block";
+        statusMessage.textContent = "لم يتم العثور عليه";
+      }
+      spouseNameField.value = "";
+      spouseNameField.placeholder = "لم يتم العثور عليه";
+      return;
+    }
+
+    // بناء الاسم الكامل من اللقب والاسم
+    const fullName = (spouseData.lastName || "") + " " + (spouseData.name || "");
+    spouseNameField.value = fullName.trim();
+    spouseNameField.placeholder = "";
+    if (spouseNameWrapper) spouseNameWrapper.style.display = "block";
+    if (statusMessage) {
+      statusMessage.style.display = "none";
+      statusMessage.textContent = "";
+    }
+  } catch (error) {
+    console.error("Spouse verification error:", error);
+    if (statusMessage) {
+      statusMessage.style.display = "block";
+      statusMessage.textContent = "لم يتم العثور عليه";
+    }
+    spouseNameField.value = "";
+    spouseNameField.placeholder = "لم يتم العثور عليه";
+  }
+}
+
+function updateBaladiya(selectedBaladiya = "") {
+  const daairaField = document.getElementById("daairaField");
+  const baladiyaSelect = document.getElementById("baladiyaField");
+
+  if (!daairaField || !baladiyaSelect) return;
+
+  const daaira = daairaField.value;
+  baladiyaSelect.innerHTML = '<option value="">اختر البلدية</option>';
+
+  if (daaira && window.baladiyaMap[daaira]) {
+    window.baladiyaMap[daaira].forEach(b => {
+      const option = document.createElement("option");
+      option.value = b;
+      option.text = b;
+      baladiyaSelect.add(option);
+    });
+  }
+
+  if (selectedBaladiya) {
+    baladiyaSelect.value = selectedBaladiya;
+  }
+}
+
+/* دالة للتحقق من الحروف العربية فقط */
+function allowArabicOnly(input) {
+  // إزالة كل شيء ما عدا الحروف العربية والمسافات
+  let value = input.value.replace(/[^\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]/g, '');
+  input.value = value;
+}
+
+/* دالة لإظهار/إخفاء حقول الحالة العائلية */
+function toggleMaritalFields() {
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  const childrenCountCol = document.getElementById("childrenCountCol");
+  const dualSectorRow = document.getElementById("dualSectorRow");
+  const spouseStatusCol = document.getElementById("spouseStatusCol");
+  const spouseIdRow = document.getElementById("spouseIdRow");
+  const spouseNameRow = document.getElementById("spouseNameRow");
+  
+  if (!maritalStatusField) return;
+  
+  const maritalStatus = maritalStatusField.value;
+  const isMarried = maritalStatus === "متزوج(ة)";
+  const isDivorced = maritalStatus === "مطلق(ة)";
+  const showDualSector = isMarried || isDivorced; // يظهر فقط عند متزوج أو مطلق
+  
+  // إظهار/إخفاء عدد الأولاد (يظهر فقط عند متزوج أو مطلق)
+  if (childrenCountCol) {
+    childrenCountCol.style.display = showDualSector ? "block" : "none";
+    if (!showDualSector) {
+      const childrenCountField = document.getElementById("childrenCountField");
+      if (childrenCountField) childrenCountField.value = "";
+    }
+  }
+  
+  // إظهار/إخفاء ثنائي القطاع (يظهر فقط عند متزوج أو مطلق)
+  if (dualSectorRow) {
+    dualSectorRow.style.display = showDualSector ? "block" : "none";
+    const dualSectorField = document.getElementById("dualSectorField");
+    if (dualSectorField) {
+      if (!showDualSector) {
+        dualSectorField.value = "";
+        dualSectorField.removeAttribute("required");
+        // إعادة تعيين حقول الزوج
+        toggleDualSectorFields();
+      } else {
+        dualSectorField.setAttribute("required", "required");
+        // عند إظهار ثنائي القطاع، تحقق من قيمته
+        toggleDualSectorFields();
+      }
+    }
+  }
+  
+  if (spouseStatusCol) {
+    // سيتم التحكم به من toggleDualSectorFields
+    if (!showDualSector) {
+      spouseStatusCol.style.display = "none";
+      const spouseStatusField = document.getElementById("spouseStatusField");
+      if (spouseStatusField) {
+        spouseStatusField.value = "";
+        // إعادة تعيين حقول الزوج
+        toggleSpouseStatusFields();
+      }
+    }
+    // إذا كان showDualSector = true، سيتم التحكم به من toggleDualSectorFields
+  }
+  
+  if (spouseIdRow) {
+    spouseIdRow.style.display = "none";
+    if (!showDualSector) {
+      const spouseIdField = document.getElementById("spouseIdField");
+      const spouseNameField = document.getElementById("spouseNameField");
+      const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+      if (spouseIdField) spouseIdField.value = "";
+      if (spouseNameField) spouseNameField.value = "";
+      if (spouseRetiredNameField) spouseRetiredNameField.value = "";
+    }
+  }
+  
+  if (spouseNameRow) {
+    spouseNameRow.style.display = "none";
+  }
+  
+  const spouseRetiredNameRow = document.getElementById("spouseRetiredNameRow");
+  if (spouseRetiredNameRow) {
+    spouseRetiredNameRow.style.display = "none";
+  }
+}
+
+/* دالة لإظهار/إخفاء حقول ثنائي القطاع */
+function toggleDualSectorFields() {
+  const dualSectorField = document.getElementById("dualSectorField");
+  const spouseStatusCol = document.getElementById("spouseStatusCol");
+  
+  if (!dualSectorField) return;
+  
+  const isDualSector = dualSectorField.value === "نعم";
+  
+  // إظهار/إخفاء صفة الزوج (يظهر فقط عند اختيار نعم في ثنائي القطاع)
+  if (spouseStatusCol) {
+    spouseStatusCol.style.display = isDualSector ? "block" : "none";
+    if (!isDualSector) {
+      const spouseStatusField = document.getElementById("spouseStatusField");
+      if (spouseStatusField) {
+        spouseStatusField.value = "";
+        // إعادة تعيين حقول الزوج
+        toggleSpouseStatusFields();
+      }
+    } else {
+      // عند اختيار نعم، تحقق من صفة الزوج
+      toggleSpouseStatusFields();
+    }
+  }
+}
+
+/* دالة لإظهار/إخفاء حقول صفة الزوج */
+function toggleSpouseStatusFields(clearValues = true) {
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  const spouseIdRow = document.getElementById("spouseIdRow");
+  const spouseNameRow = document.getElementById("spouseNameRow");
+  const spouseRetiredNameRow = document.getElementById("spouseRetiredNameRow");
+  
+  if (!spouseStatusField) return;
+  
+  const spouseStatus = spouseStatusField.value;
+  const isEmployee = spouseStatus === "موظف(ة)";
+  const isRetired = spouseStatus === "متقاعد(ة)";
+  
+  // إخفاء جميع الحقول أولاً
+  if (spouseIdRow) spouseIdRow.style.display = "none";
+  if (spouseNameRow) spouseNameRow.style.display = "none";
+  if (spouseRetiredNameRow) spouseRetiredNameRow.style.display = "none";
+  
+  const spouseIdField = document.getElementById("spouseIdField");
+  const spouseNameField = document.getElementById("spouseNameField");
+  const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+  
+  if (isEmployee) {
+    // إذا كان موظف، أظهر حقل رقم التعريف واسم الموظف
+    if (spouseIdRow) spouseIdRow.style.display = "block";
+    if (spouseNameRow) spouseNameRow.style.display = "block";
+    if (spouseNameField) {
+      spouseNameField.readOnly = true;
+      // فقط امسح القيم إذا كان clearValues = true
+      if (clearValues) {
+        spouseNameField.value = "";
+        spouseNameField.placeholder = "سيظهر الاسم تلقائياً بعد إدخال رقم التعريف";
+      } else if (!spouseNameField.value) {
+        spouseNameField.placeholder = "سيظهر الاسم تلقائياً بعد إدخال رقم التعريف";
+      } else {
+        spouseNameField.placeholder = "";
+      }
+    }
+    if (spouseIdField && clearValues) spouseIdField.value = "";
+    // إخفاء حقل المتقاعد
+    if (spouseRetiredNameField && clearValues) spouseRetiredNameField.value = "";
+    // إخفاء رسالة الخطأ
+    const statusMessage = document.getElementById("spouseStatusMessage");
+    if (statusMessage) {
+      statusMessage.style.display = "none";
+      statusMessage.textContent = "";
+    }
+  } else if (isRetired) {
+    // إذا كان متقاعد، أظهر حقل الاسم الكامل للمتقاعد
+    if (spouseRetiredNameRow) spouseRetiredNameRow.style.display = "block";
+    if (spouseRetiredNameField && clearValues) {
+      spouseRetiredNameField.value = "";
+    }
+    // إخفاء حقول الموظف
+    if (spouseIdField && clearValues) spouseIdField.value = "";
+    if (spouseNameField) {
+      if (clearValues) spouseNameField.value = "";
+      spouseNameField.readOnly = true;
+    }
+  } else {
+    // إذا لم يتم اختيار شيء، امسح جميع الحقول
+    if (clearValues) {
+      if (spouseIdField) spouseIdField.value = "";
+      if (spouseNameField) {
+        spouseNameField.value = "";
+        spouseNameField.readOnly = true;
+      }
+      if (spouseRetiredNameField) spouseRetiredNameField.value = "";
+    }
+  }
+}
+
+/* دالة لإظهار/إخفاء حقول الكفالة العائلية */
+function toggleFamilySponsorshipFields(showWarning = true) {
+  const familySponsorshipField = document.getElementById("familySponsorshipField");
+  const sponsoredCountCol = document.getElementById("sponsoredCountCol");
+  
+  if (!familySponsorshipField) return;
+  
+  const hasSponsorship = familySponsorshipField.value === "نعم";
+  const previousValue = familySponsorshipField.dataset.previousValue || "";
+  
+  // حفظ القيمة الحالية كقيمة سابقة
+  familySponsorshipField.dataset.previousValue = familySponsorshipField.value;
+  
+  if (sponsoredCountCol) {
+    sponsoredCountCol.style.display = hasSponsorship ? "block" : "none";
+    if (!hasSponsorship) {
+      const sponsoredCountField = document.getElementById("sponsoredCountField");
+      if (sponsoredCountField) sponsoredCountField.value = "";
+    }
+  }
+  
+  // إظهار رسالة التنبيه فقط عند التغيير من "لا" أو "" إلى "نعم"
+  if (hasSponsorship && showWarning && previousValue !== "نعم") {
+    // استخدام setTimeout لتأخير ظهور الرسالة قليلاً لضمان تحديث الواجهة
+    setTimeout(() => {
+      Swal.fire({
+        icon: "info",
+        title: '<div style="font-size: 20px; font-weight: 700; color: #1a237e; margin-bottom: 8px;">🔔 تنبيه هام</div>',
+        html: `
+          <div style="text-align: right; direction: rtl; font-family: 'Cairo', sans-serif; padding: 5px 0;">
+            <div style="background: linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%); padding: 15px; border-radius: 10px; margin-bottom: 12px; border-right: 4px solid #2196f3;">
+              <p style="font-size: 14px; line-height: 1.8; margin: 0; color: #1565c0; font-weight: 500;">
+                <span style="font-size: 18px; margin-left: 6px;">📋</span>
+                عند اختياركم خيار الكفالة، يتوجّب عليكم الإدلاء بوثيقة رسمية تثبت صحة كفالة الأشخاص المصرّح بهم.
+              </p>
+            </div>
+            
+            <div style="background: linear-gradient(135deg, #ffebee 0%, #fce4ec 100%); padding: 15px; border-radius: 10px; border-right: 4px solid #f44336;">
+              <p style="font-size: 14px; line-height: 1.8; margin: 0; color: #c62828; font-weight: 600;">
+                <span style="font-size: 18px; margin-left: 6px;">⚠️</span>
+                وفي حال عدم تقديم الوثيقة المطلوبة، لن تُعتمد الكفالة، كما لن يُسمح بمرافقة الأشخاص المعنيين إلى المخيم في حال نجاحكم في القرعة.
+              </p>
+            </div>
+          </div>
+        `,
+        confirmButtonText: '<span style="font-size: 15px; font-weight: 600;">فهمت</span>',
+        confirmButtonColor: "#2575fc",
+        width: "520px",
+        padding: "1.5rem",
+        customClass: {
+          popup: 'swal2-popup-custom',
+          title: 'swal2-title-custom'
+        }
+      });
+    }, 100);
+  }
+}
+
+/* دالة لتحديث خيارات الفوج بناءً على الوجهة */
+function updateGroupOptions() {
+  const destinationField = document.getElementById("destinationField");
+  const groupField = document.getElementById("groupField");
+  const groupRow = document.getElementById("groupRow");
+  
+  if (!destinationField || !groupField || !groupRow) return;
+  
+  const destination = destinationField.value;
+  groupField.innerHTML = '<option value="">اختر الفوج</option>';
+  
+  if (destination === "الجزائر") {
+    groupRow.style.display = "block";
+    const option1 = document.createElement("option");
+    option1.value = "فوج 1";
+    option1.text = "فوج 1";
+    groupField.add(option1);
+    const option2 = document.createElement("option");
+    option2.value = "فوج 2";
+    option2.text = "فوج 2";
+    groupField.add(option2);
+  } else if (destination === "وهران") {
+    groupRow.style.display = "block";
+    const option3 = document.createElement("option");
+    option3.value = "فوج 3";
+    option3.text = "فوج 3";
+    groupField.add(option3);
+    const option4 = document.createElement("option");
+    option4.value = "فوج 4";
+    option4.text = "فوج 4";
+    groupField.add(option4);
+  } else if (destination === "عنابة") {
+    groupRow.style.display = "block";
+    const option5 = document.createElement("option");
+    option5.value = "فوج 5";
+    option5.text = "فوج 5";
+    groupField.add(option5);
+    const option6 = document.createElement("option");
+    option6.value = "فوج 6";
+    option6.text = "فوج 6";
+    groupField.add(option6);
+  } else {
+    groupRow.style.display = "none";
+    groupField.value = "";
+  }
+}
+
+/* تنسيق رقم الهاتف على شكل 00 00 00 00 00 */
+function formatPhoneSimple(input) {
+  // إزالة كل شيء ما عدا الأرقام
+  let value = input.value.replace(/\D/g, '');
+  
+  // تحديد إلى 10 أرقام
+  value = value.slice(0, 10);
+  
+  // تنسيق على شكل 00 00 00 00 00
+  if (value.length > 0) {
+    let formatted = '';
+    for (let i = 0; i < value.length; i++) {
+      if (i > 0 && i % 2 === 0) {
+        formatted += ' ';
+      }
+      formatted += value[i];
+    }
+    input.value = formatted;
+  } else {
+    input.value = '';
+  }
+}
+
+/* تنسيق رقم الهاتف الثابت على شكل 000 00 00 00 (9 أرقام) */
+function formatFixedPhone(input) {
+  // إزالة كل شيء ما عدا الأرقام
+  let value = input.value.replace(/\D/g, '');
+  
+  // تحديد إلى 9 أرقام
+  value = value.slice(0, 9);
+  
+  // تنسيق على شكل 000 00 00 00
+  if (value.length > 0) {
+    let formatted = '';
+    // أول 3 أرقام
+    if (value.length >= 3) {
+      formatted = value.slice(0, 3);
+      if (value.length > 3) {
+        formatted += ' ' + value.slice(3, 5);
+        if (value.length > 5) {
+          formatted += ' ' + value.slice(5, 7);
+          if (value.length > 7) {
+            formatted += ' ' + value.slice(7, 9);
+          }
+        }
+      }
+    } else {
+      formatted = value;
+    }
+    input.value = formatted;
+  } else {
+    input.value = '';
+  }
+}
+
+/* دالة لتنسيق رقم الهاتف من رقم عادي إلى تنسيق 00 00 00 00 00 */
+function formatPhoneNumber(phone) {
+  if (!phone) return '';
+  // إزالة علامة الاقتباس في البداية إن وجدت (من Google Sheets)
+  let phoneStr = String(phone).replace(/^'/, '');
+  // إزالة كل شيء ما عدا الأرقام والمسافات
+  let value = phoneStr.replace(/[^\d\s]/g, '');
+  // إزالة المسافات ثم إعادة التنسيق
+  value = value.replace(/\s/g, '');
+  // تحديد إلى 10 أرقام
+  value = value.slice(0, 10);
+  // تنسيق على شكل 00 00 00 00 00
+  if (value.length === 10) {
+    return value.slice(0, 2) + ' ' + value.slice(2, 4) + ' ' + 
+           value.slice(4, 6) + ' ' + value.slice(6, 8) + ' ' + value.slice(8, 10);
+  } else if (value.length > 0) {
+    // إذا كان الرقم أقل من 10 أرقام، ننسقه كما هو
+    let formatted = '';
+    for (let i = 0; i < value.length; i++) {
+      if (i > 0 && i % 2 === 0) {
+        formatted += ' ';
+      }
+      formatted += value[i];
+    }
+    return formatted;
+  }
+  return '';
+}
+
+/* دالة لتنسيق رقم الهاتف الثابت من رقم عادي إلى تنسيق 000 00 00 00 */
+function formatFixedPhoneNumber(phone) {
+  if (!phone) return '';
+  // إزالة علامة الاقتباس في البداية إن وجدت (من Google Sheets)
+  let phoneStr = String(phone).replace(/^'/, '');
+  // إزالة كل شيء ما عدا الأرقام والمسافات
+  let value = phoneStr.replace(/[^\d\s]/g, '');
+  // إزالة المسافات ثم إعادة التنسيق
+  value = value.replace(/\s/g, '');
+  // تحديد إلى 9 أرقام
+  value = value.slice(0, 9);
+  // تنسيق على شكل 000 00 00 00
+  if (value.length === 9) {
+    return value.slice(0, 3) + ' ' + value.slice(3, 5) + ' ' + 
+           value.slice(5, 7) + ' ' + value.slice(7, 9);
+  } else if (value.length > 0) {
+    // إذا كان الرقم أقل من 9 أرقام، ننسقه تدريجياً
+    let formatted = '';
+    if (value.length >= 3) {
+      formatted = value.slice(0, 3) + ' ';
+      if (value.length >= 5) {
+        formatted += value.slice(3, 5) + ' ';
+        if (value.length >= 7) {
+          formatted += value.slice(5, 7) + ' ';
+          if (value.length >= 9) {
+            formatted += value.slice(7, 9);
+          } else {
+            formatted += value.slice(7);
+          }
+        } else {
+          formatted += value.slice(5);
+        }
+      } else {
+        formatted += value.slice(3);
+      }
+    } else {
+      formatted = value;
+    }
+    return formatted;
+  }
+  return '';
+}       
+
+function snapshotFormValues() {
+  const val = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  };
+  const depositYears = getDepositYearValues();
+
+  return {
+    empId: val("empIdField"),
+    name: val("nameField"),
+    birthDate: val("birthDateField"),
+    grade: val("gradeField"),
+    place: val("placeField"),
+    hireDate: val("hireDateField"),
+    personalPhone: val("personalPhoneField"),
+    daira: val("daairaField"),
+    baladiya: val("baladiyaField"),
+    maritalStatus: val("maritalStatusField"),
+    childrenCount: val("childrenCountField"),
+    dualSector: val("dualSectorField"),
+    spouseEmpId: val("spouseIdField"),
+    spouseName: val("spouseNameField"),
+    fileSeniority: val("fileSeniorityField"),
+    fileDepositYear: depositYears.join(", "),
+    depositCount: val("depositCountField")
+  };
+}
+
+function prepareReceiptData(raw = {}, options = {}) {
+  const normalize = (value) => {
+    if (value === undefined || value === null) return "";
+    return String(value).trim();
+  };
+
+  // بيانات خاصة بالمتقاعدين فقط
+  const data = {
+    personalPhone: normalize(raw.personalPhone || raw.phone || raw.phoneField),
+    lastName: normalize(raw.lastName || raw.lastNameField),
+    name: normalize(raw.name || raw.nameField),
+    birthDate: normalize(raw.birthDate || raw.birthDateField),
+    daira: normalize(raw.daira || raw.daaira || raw.district || raw.daairaField),
+    baladiya: normalize(raw.baladiya || raw.municipality || raw.baladiyaField),
+    status: normalize(raw.status || raw.statusField),
+    trip: normalize(raw.trip || raw.tripField),
+    // معلومات إضافية
+    maritalStatus: normalize(raw.maritalStatus || raw.maritalStatusField),
+    childrenCount: normalize(raw.childrenCount || raw.childrenCountField),
+    dualSector: normalize(raw.dualSector || raw.dualSectorField),
+    spouseStatus: normalize(raw.spouseStatus || raw.spouseStatusField),
+    spouseId: normalize(raw.spouseId || raw.spouseIdField),
+    spouseName: normalize(raw.spouseName || raw.spouseNameField || raw.spouseRetiredName || raw.spouseRetiredNameField),
+    familySponsorship: normalize(raw.familySponsorship || raw.familySponsorshipField),
+    sponsoredCount: normalize(raw.sponsoredCount || raw.sponsoredCountField),
+    destination: normalize(raw.destination || raw.destinationField),
+    group: normalize(raw.group || raw.groupField)
+  };
+
+  data.birthDate = data.birthDate ? displayStoredDate(data.birthDate) : "";
+  data.personalPhone = data.personalPhone ? formatPhoneNumber(data.personalPhone) : "";
+  data.registrationDate = options.registrationDate || raw.registrationDate || raw.date || new Date().toISOString();
+  data.modificationDate = options.modificationDate || raw.modificationDate || "";
+  data.actionSource = options.actionSource || "";
+
+  return data;
+}
+
+function renderReceiptTemplate(data = {}) {
+  const safe = (value) => escapeHtml(value || "-");
+  const registrationMoment = formatDateFromISO(data.registrationDate || new Date().toISOString());
+  const modificationMoment = data.modificationDate ? formatDateFromISO(data.modificationDate) : "";
+
+  const modificationLine = modificationMoment
+    ? `<div class="meta-item">آخر تعديل: ${safe(modificationMoment)}</div>`
+    : "";
+
+  const actionLine = data.actionSource
+    ? `<div class="meta-item">نوع العملية: ${safe(data.actionSource)}</div>`
+    : "";
+
+  return `
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <title>وصل التسجيل - ${receiptBranding.service}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      background: #f2f5fb;
+      font-family: 'Cairo', sans-serif;
+      color: #1d2752;
+    }
+    .receipt-card {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 32px 36px;
+      box-shadow: 0 20px 45px rgba(13, 55, 133, 0.15);
+      border: 1px solid #e6ecff;
+    }
+    .receipt-header {
+      display: flex;
+      gap: 22px;
+      align-items: center;
+      border-bottom: 2px solid #eef1ff;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+    }
+    .receipt-logo {
+      width: 110px;
+      height: 110px;
+      object-fit: contain;
+    }
+    .receipt-title h1 {
+      font-size: 20px;
+      margin: 6px 0 2px;
+      color: #172042;
+    }
+    .receipt-title h2 {
+      font-size: 18px;
+      margin: 0;
+      color: #4357c8;
+    }
+    .receipt-title p {
+      margin: 2px 0;
+      font-size: 14px;
+      color: #4d5c84;
+    }
+    .receipt-subtitle {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 15px;
+      color: #23326b;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: #f5f7ff;
+      border: 1px solid #dfe6ff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+    .meta-item {
+      flex: 1;
+      min-width: 180px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1e2d58;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      page-break-inside: avoid;
+    }
+    table td {
+      padding: 10px 0;
+      border-bottom: 1px dashed #d9def0;
+      font-size: 15px;
+    }
+    table td.label {
+      color: #5b6592;
+      width: 38%;
+      font-weight: 600;
+    }
+    table tr:last-child td {
+      border-bottom: none;
+    }
+    .print-hint {
+      text-align: center;
+      margin-top: 25px;
+      font-size: 14px;
+      color: #4c5a88;
+    }
+    .print-btn {
+      margin-top: 12px;
+      background: linear-gradient(45deg, #6a11cb, #2575fc);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+    }
+    @media print {
+      body {
+        margin: 0;
+        padding: 10px;
+        background: #fff;
+      }
+      .receipt-card {
+        max-width: 100%;
+        margin: 0;
+        padding: 15px 20px;
+        box-shadow: none;
+        border: none;
+        page-break-inside: avoid;
+      }
+      .receipt-header {
+        gap: 15px;
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+      }
+      .receipt-logo {
+        width: 80px;
+        height: 80px;
+      }
+      .receipt-title h1 {
+        font-size: 16px;
+        margin: 4px 0 1px;
+      }
+      .receipt-title h2 {
+        font-size: 14px;
+      }
+      .receipt-title p {
+        margin: 1px 0;
+        font-size: 11px;
+      }
+      .receipt-subtitle {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+      .meta {
+        gap: 8px;
+        padding: 10px;
+        margin-bottom: 12px;
+      }
+      .meta-item {
+        font-size: 12px;
+        min-width: 150px;
+      }
+      table {
+        page-break-inside: avoid;
+      }
+      table tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+      }
+      table td {
+        padding: 6px 0;
+        font-size: 13px;
+      }
+      table td.label {
+        width: 35%;
+      }
+      .print-hint {
+        display: none;
+      }
+      .print-btn {
+        display: none;
+      }
+      @page {
+        size: A4;
+        margin: 0.5cm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="receipt-card">
+    <div class="receipt-header">
+      <img src="${receiptBranding.logoUrl}" alt="شعار اللجنة" class="receipt-logo">
+      <div class="receipt-title">
+        <p>${receiptBranding.govTitle}</p>
+        <p>${receiptBranding.ministry}</p>
+        <p>${receiptBranding.directorate}</p>
+        <h1>${receiptBranding.committee}</h1>
+        <h2>${receiptBranding.service}</h2>
+        <p>${receiptBranding.addressLine}</p>
+        <p>${receiptBranding.contactLine}</p>
+      </div>
+    </div>
+    <h3 class="receipt-subtitle">وصل تسجيل المتقاعدين والأرامل في المخيمات</h3>
+    <div class="meta">
+      <div class="meta-item">تاريخ التسجيل: ${safe(registrationMoment)}</div>
+      ${modificationLine}
+      
+    </div>
+    <table>
+      <tbody>
+        <tr>
+          <td class="label">رقم الهاتف</td>
+          <td style="direction:ltr;unicode-bidi:bidi-override;text-align:right;">${safe(data.personalPhone)}</td>
+        </tr>
+        <tr>
+          <td class="label">اللقب</td>
+          <td>${safe(data.lastName)}</td>
+        </tr>
+        <tr>
+          <td class="label">الاسم</td>
+          <td>${safe(data.name)}</td>
+        </tr>
+        <tr>
+          <td class="label">تاريخ الميلاد</td>
+          <td>${safe(data.birthDate)}</td>
+        </tr>
+        <tr>
+          <td class="label">دائرة الإقامة</td>
+          <td>${safe(data.daira)}</td>
+        </tr>
+        <tr>
+          <td class="label">بلدية الإقامة</td>
+          <td>${safe(data.baladiya)}</td>
+        </tr>
+        ${data.status ? `<tr>
+          <td class="label">الصفة</td>
+          <td>${safe(data.status)}</td>
+        </tr>` : ''}
+        ${data.maritalStatus ? `<tr>
+          <td class="label">الحالة العائلية</td>
+          <td>${safe(data.maritalStatus)}</td>
+        </tr>` : ''}
+        ${data.childrenCount ? `<tr>
+          <td class="label">عدد الأولاد</td>
+          <td>${safe(data.childrenCount)}</td>
+        </tr>` : ''}
+        ${data.dualSector ? `<tr>
+          <td class="label">ثنائي القطاع</td>
+          <td>${safe(data.dualSector)}</td>
+        </tr>` : ''}
+        ${data.spouseStatus ? `<tr>
+          <td class="label">صفة الزوج(ة)</td>
+          <td>${safe(data.spouseStatus)}</td>
+        </tr>` : ''}
+        ${data.spouseId ? `<tr>
+          <td class="label">رقم تعريف الزوج(ة)</td>
+          <td style="direction:ltr;unicode-bidi:bidi-override;text-align:right;">${safe(data.spouseId)}</td>
+        </tr>` : ''}
+        ${data.spouseName ? `<tr>
+          <td class="label">الاسم الكامل للزوج(ة)</td>
+          <td>${safe(data.spouseName)}</td>
+        </tr>` : ''}
+        ${data.familySponsorship ? `<tr>
+          <td class="label">الكفالة العائلية</td>
+          <td>${safe(data.familySponsorship)}</td>
+        </tr>` : ''}
+        ${data.sponsoredCount ? `<tr>
+          <td class="label">عدد الأفراد المكفولين</td>
+          <td>${safe(data.sponsoredCount)}</td>
+        </tr>` : ''}
+        ${data.destination ? `<tr>
+          <td class="label">الوجهة</td>
+          <td>${safe(data.destination)}</td>
+        </tr>` : ''}
+        ${data.group ? `<tr>
+          <td class="label">الفوج</td>
+          <td>${safe(data.group)}</td>
+        </tr>` : ''}
+        ${data.trip ? `<tr>
+          <td class="label">الرحلة</td>
+          <td>${safe(data.trip)}</td>
+        </tr>` : ''}
+      </tbody>
+    </table>
+    <div class="print-hint">
+      يمكن طباعة الوصل أو حفظه بصيغة PDF عبر زر الطباعة في الأسفل.
+      <br>
+      <button class="print-btn" onclick="window.print()">طباعة الوصل</button>
+    </div>
+  </div>
+</body>
+</html>
+`;
+}
+
+function openReceiptPreview(rawData = {}, options = {}) {
+  const normalized = prepareReceiptData(rawData, options);
+  const receiptHTML = renderReceiptTemplate(normalized);
+  const receiptWindow = window.open("", "_blank");
+
+  if (!receiptWindow) {
+    Swal.fire("تنبيه", "يرجى السماح بفتح النوافذ المنبثقة لتحميل الوصل", "warning");
+    return;
+  }
+
+  receiptWindow.document.open();
+  receiptWindow.document.write(receiptHTML);
+  receiptWindow.document.close();
+  receiptWindow.focus();
+}
+
+function attachReceiptButton(buttonId, rawData = {}, options = {}) {
+  const btn = document.getElementById(buttonId);
+  if (!btn) return;
+
+  btn.addEventListener("click", (event) => {
+    event.preventDefault();
+    openReceiptPreview(rawData, options);
+  });
+}
+
+
+
+/* تحقق من الإيميل */
+function validateEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(String(email).toLowerCase());
+}
+
+function validateGmail(input) {
+  // إزالة المسافات
+  input.value = input.value.replace(/\s/g, '');
+  
+  // منع الحروف العربية
+  input.value = input.value.replace(/[\u0600-\u06FF]/g, '');
+  
+  // إجبار النص على حروف صغيرة
+  input.value = input.value.toLowerCase();
+  
+  // السماح فقط بـ gmail
+  if (!input.value.endsWith("@gmail.com") && input.value.length > 0) {
+    input.setCustomValidity("يُسمح فقط بحسابات gmail");
+  } else {
+    input.setCustomValidity("");
+  }
+}
+
+
+async function submitNewForm() {
+  const phoneField = document.getElementById("phoneField");
+  const lastNameField = document.getElementById("lastNameField");
+  const nameField = document.getElementById("nameField");
+  const birthDateField = document.getElementById("birthDateField");
+  const daairaField = document.getElementById("daairaField");
+  const baladiyaField = document.getElementById("baladiyaField");
+  const statusField = document.getElementById("statusField");
+  const maritalStatusField = document.getElementById("maritalStatusField");
+  const childrenCountField = document.getElementById("childrenCountField");
+  const dualSectorField = document.getElementById("dualSectorField");
+  const spouseStatusField = document.getElementById("spouseStatusField");
+  const spouseIdField = document.getElementById("spouseIdField");
+  const spouseNameField = document.getElementById("spouseNameField");
+  const spouseRetiredNameField = document.getElementById("spouseRetiredNameField");
+  const familySponsorshipField = document.getElementById("familySponsorshipField");
+  const sponsoredCountField = document.getElementById("sponsoredCountField");
+  const destinationField = document.getElementById("destinationField");
+  const groupField = document.getElementById("groupField");
+  
+  // حذف المسافات من بداية ونهاية حقل اللقب والاسم
+  lastNameField.value = lastNameField.value.trim();
+  nameField.value = nameField.value.trim();
+  
+  const phone = phoneField.value.trim().replace(/\s/g, '');
+  const lastName = lastNameField.value.trim();
+  const name = nameField.value.trim();
+  const birthDate = birthDateField.value;
+  const daira = daairaField.value.trim();
+  const baladiya = baladiyaField.value.trim();
+  const status = statusField ? statusField.value.trim() : "";
+  const maritalStatus = maritalStatusField ? maritalStatusField.value.trim() : "";
+  const childrenCount = childrenCountField ? childrenCountField.value.trim() : "";
+  const dualSector = dualSectorField ? dualSectorField.value.trim() : "";
+  const spouseStatus = spouseStatusField ? spouseStatusField.value.trim() : "";
+  // تنظيف رقم تعريف الزوج(ة) - إزالة كل شيء ما عدا الأرقام
+  const spouseId = spouseIdField ? spouseIdField.value.replace(/\D/g, '').trim() : "";
+  const spouseName = spouseNameField ? spouseNameField.value.trim() : "";
+  const spouseRetiredName = spouseRetiredNameField ? spouseRetiredNameField.value.trim() : "";
+  const familySponsorship = familySponsorshipField ? familySponsorshipField.value.trim() : "";
+  const sponsoredCount = sponsoredCountField ? sponsoredCountField.value.trim() : "";
+  const destination = destinationField ? destinationField.value.trim() : "";
+  const group = groupField ? groupField.value.trim() : "";
+  
+  // التحقق من الحقول المطلوبة الأساسية
+  if (!lastName || !name || !birthDate || !daira || !baladiya || !status || !maritalStatus || !familySponsorship || !destination || !group) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "الرجاء ملء جميع الحقول المطلوبة قبل التسجيل",
+    });
+    return;
+  }
+  
+  // التحقق من الحقول المشروطة - الحالة العائلية
+  const isMarried = maritalStatus === "متزوج(ة)";
+  const isDivorced = maritalStatus === "مطلق(ة)";
+  
+  if (isMarried || isDivorced) {
+    // التحقق من ثنائي القطاع (مطلوب للمتزوجين والمطلقين)
+    if (!dualSector) {
+      Swal.fire({
+        icon: "warning",
+        title: "تنبيه",
+        text: "الرجاء اختيار ثنائي القطاع",
+      });
+      if (dualSectorField) dualSectorField.focus();
+      return;
+    }
+    
+    // إذا كان ثنائي القطاع نعم، يجب ملء صفة الزوج
+    if (dualSector === "نعم") {
+      if (!spouseStatus) {
+        Swal.fire({
+          icon: "warning",
+          title: "تنبيه",
+          text: "الرجاء اختيار صفة الزوج(ة)",
+        });
+        if (spouseStatusField) spouseStatusField.focus();
+        return;
+      }
+      
+      // التحقق من حقول الزوج حسب الصفة
+      if (spouseStatus === "موظف(ة)") {
+        // التحقق من وجود رقم التعريف
+        if (!spouseId) {
+          Swal.fire({
+            icon: "warning",
+            title: "تنبيه",
+            text: "الرجاء إدخال رقم تعريف الزوج(ة) الموظف",
+          });
+          if (spouseIdField) spouseIdField.focus();
+          return;
+        }
+        
+        // التحقق من أن رقم التعريف يتكون من 16 رقمًا بالضبط
+        if (spouseId.length !== 16) {
+          Swal.fire({
+            icon: "warning",
+            title: "تنبيه",
+            text: "رقم تعريف الزوج(ة) يجب أن يتكون من 16 رقمًا بالضبط",
+          });
+          if (spouseIdField) spouseIdField.focus();
+          return;
+        }
+        
+        // التحقق من وجود الاسم الكامل
+        if (!spouseName) {
+          Swal.fire({
+            icon: "warning",
+            title: "تنبيه",
+            text: "الرجاء التحقق من رقم تعريف الزوج(ة) ليظهر الاسم الكامل تلقائياً",
+          });
+          if (spouseNameField) spouseNameField.focus();
+          return;
+        }
+        
+        // تحديث قيمة الحقل بالرقم النظيف (بدون مسافات أو أحرف)
+        if (spouseIdField && spouseIdField.value !== spouseId) {
+          spouseIdField.value = spouseId;
+        }
+      } else if (spouseStatus === "متقاعد(ة)") {
+        if (!spouseRetiredName) {
+          Swal.fire({
+            icon: "warning",
+            title: "تنبيه",
+            text: "الرجاء إدخال الاسم الكامل للزوج(ة) المتقاعد",
+          });
+          if (spouseRetiredNameField) spouseRetiredNameField.focus();
+          return;
+        }
+        // التأكد من أن spouseId فارغ عند المتقاعد
+        if (spouseIdField && spouseIdField.value) {
+          spouseIdField.value = "";
+        }
+      }
+    }
+  }
+  
+  if (familySponsorship === "نعم" && !sponsoredCount) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "الرجاء إدخال عدد الأفراد المكفولين",
+    });
+    return;
+  }
+  
+  // التحقق من أن حقل اللقب يحتوي على حروف عربية فقط
+  const arabicPattern = /^[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\s]+$/;
+  if (!arabicPattern.test(lastName)) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "حقل اللقب يقبل الحروف العربية فقط",
+    });
+    lastNameField.focus();
+    return;
+  }
+  
+  // التحقق من أن حقل الاسم يحتوي على حروف عربية فقط
+  if (!arabicPattern.test(name)) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "حقل الاسم يقبل الحروف العربية فقط",
+    });
+    nameField.focus();
+    return;
+  }
+  
+  // التحقق من صيغة تاريخ الميلاد (YYYY-MM-DD) وأن السنة تحتوي على 4 أرقام
+  const birthDatePattern = /^(\d{4})-(\d{2})-(\d{2})$/;
+  if (!birthDatePattern.test(birthDate)) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "يرجى إدخال تاريخ الميلاد بصيغة صحيحة (يوم: رقمين، شهر: رقمين، سنة: 4 أرقام)",
+    });
+    birthDateField.focus();
+    return;
+  }
+  
+  const birthParts = birthDate.match(birthDatePattern);
+  const year = birthParts[1];
+  const month = birthParts[2];
+  const day = birthParts[3];
+  
+  // التحقق من أن السنة تحتوي على 4 أرقام بالضبط
+  if (year.length !== 4) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "السنة يجب أن تحتوي على 4 أرقام بالضبط",
+    });
+    birthDateField.focus();
+    return;
+  }
+  
+  // تحويل تاريخ الميلاد من YYYY-MM-DD إلى DD-MM-YYYY
+  const formattedBirthDate = `${day}-${month}-${year}`;
+  
+  // التحقق من التسجيلات المتكررة قبل الإرسال (فقط في وضع التسجيل الجديد)
+  if (!isEditMode) {
+    Swal.fire({ 
+      title: 'جاري التحقق ...', 
+      allowOutsideClick: false, 
+      didOpen: () => Swal.showLoading() 
+    });
+    
+    try {
+      // التحقق من رقم الهاتف
+      const checkPhoneParams = new URLSearchParams();
+      checkPhoneParams.append("action", "check_existing_by_phone");
+      checkPhoneParams.append("phone", phone);
+      checkPhoneParams.append("loanType", "retirees");
+      
+      const phoneCheckRes = await fetch(scriptURL, {
+        method: "POST",
+        body: checkPhoneParams
+      });
+      const phoneCheckResult = await phoneCheckRes.json();
+      
+      if (phoneCheckResult.result === "exists") {
+        Swal.close();
+        const d = phoneCheckResult.data || {};
+        Swal.fire({
+          title: "⚠️ رقم الهاتف مسجل مسبقًا",
+          html: `
+            <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+              <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || phone)}</span><br>
+              <b>اللقب:</b> ${d.lastName || ''}<br>
+              <b>الاسم:</b> ${d.name || ''}<br>
+              <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+              <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+              <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+              ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+              <b>الرحلة:</b> ${d.trip || ''}<br>
+              <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+            </div>
+            <button type="button" class="receipt-download-btn" id="duplicatePhoneReceiptBtn">تحميل وصل التسجيل</button>`,
+          icon: "warning",
+          confirmButtonText: "حسنًا",
+          didOpen: () => {
+            attachReceiptButton("duplicatePhoneReceiptBtn", d, {
+              actionSource: "التحقق من رقم الهاتف",
+              registrationDate: d.date,
+              modificationDate: d.modificationDate
+            });
+          }
+        });
+        return;
+      }
+      
+      // التحقق من الاسم واللقب مع تاريخ الميلاد (الحالة العادية)
+      console.log("Checking name and birthdate:", {
+        lastName: lastName,
+        name: name,
+        birthDate: formattedBirthDate
+      });
+      
+      const checkNameParams = new URLSearchParams();
+      checkNameParams.append("action", "check_existing_by_name_birthdate");
+      checkNameParams.append("lastName", lastName);
+      checkNameParams.append("name", name);
+      checkNameParams.append("birthDate", formattedBirthDate);
+      checkNameParams.append("loanType", "retirees");
+      
+      const nameCheckRes = await fetch(scriptURL, {
+        method: "POST",
+        body: checkNameParams
+      });
+      const nameCheckResult = await nameCheckRes.json();
+      
+      if (nameCheckResult.result === "exists") {
+        Swal.close();
+        const d = nameCheckResult.data || {};
+        const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+        const dualSectorLine = isFamilyStatusRequiringChildren
+          ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+          : "";
+        const spouseInfoLine = generateSpouseInfoLine(d);
+        Swal.fire({
+          title: "⚠️ التسجيل موجود مسبقًا",
+          html: `
+            <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+              <p style="color:#dc3545;font-weight:600;margin-bottom:10px;">تم العثور على تسجيل بنفس المعلومات (اللقب - الاسم - تاريخ الميلاد)</p>
+              <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || '')}</span><br>
+              <b>اللقب:</b> ${d.lastName || ''}<br>
+              <b>الاسم:</b> ${d.name || ''}<br>
+              <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+              <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+              <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+              ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+              <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+              ${d.childrenCount ? `<b>عدد الأولاد:</b> ${d.childrenCount}<br>` : ''}
+              ${dualSectorLine}
+              ${spouseInfoLine}
+              <b>الكفالة العائلية:</b> ${d.familySponsorship || ''}<br>
+              ${d.sponsoredCount ? `<b>عدد الأفراد المكفولين:</b> ${d.sponsoredCount}<br>` : ''}
+              <b>الوجهة:</b> ${d.destination || d.trip || ''}<br>
+              ${d.group ? `<b>الفوج:</b> ${d.group}<br>` : ''}
+              <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+            </div>
+            <button type="button" class="receipt-download-btn" id="duplicateNameReceiptBtn">تحميل وصل التسجيل</button>`,
+          icon: "warning",
+          confirmButtonText: "حسنًا",
+          didOpen: () => {
+            attachReceiptButton("duplicateNameReceiptBtn", d, {
+              actionSource: "التحقق من الاسم واللقب وتاريخ الميلاد",
+              registrationDate: d.date,
+              modificationDate: d.modificationDate
+            });
+          }
+        });
+        return;
+      }
+      
+      // التحقق من الحالة المقلوبة (الاسم في حقل اللقب واللقب في حقل الاسم)
+      console.log("Checking reversed name and birthdate:", {
+        lastName: name, // مقلوب
+        name: lastName, // مقلوب
+        birthDate: formattedBirthDate
+      });
+      
+      const checkReversedNameParams = new URLSearchParams();
+      checkReversedNameParams.append("action", "check_existing_by_name_birthdate");
+      checkReversedNameParams.append("lastName", name); // الاسم في حقل اللقب
+      checkReversedNameParams.append("name", lastName); // اللقب في حقل الاسم
+      checkReversedNameParams.append("birthDate", formattedBirthDate);
+      checkReversedNameParams.append("loanType", "retirees");
+      
+      const reversedNameCheckRes = await fetch(scriptURL, {
+        method: "POST",
+        body: checkReversedNameParams
+      });
+      const reversedNameCheckResult = await reversedNameCheckRes.json();
+      
+      if (reversedNameCheckResult.result === "exists") {
+        Swal.close();
+        const d = reversedNameCheckResult.data || {};
+        const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+        const dualSectorLine = isFamilyStatusRequiringChildren
+          ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+          : "";
+        const spouseInfoLine = generateSpouseInfoLine(d);
+        Swal.fire({
+          title: "⚠️ التسجيل موجود مسبقًا",
+          html: `
+            <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+              <p style="color:#dc3545;font-weight:600;margin-bottom:10px;">تم العثور على تسجيل بنفس المعلومات (تم اكتشاف تطابق بعد قلب اللقب والاسم)</p>
+              <p style="color:#ff9800;font-weight:500;margin-bottom:10px;font-size:13px;">⚠️ يرجى التحقق: قد يكون اللقب والاسم مقلوبين في التسجيل السابق</p>
+              <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || '')}</span><br>
+              <b>اللقب:</b> ${d.lastName || ''}<br>
+              <b>الاسم:</b> ${d.name || ''}<br>
+              <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+              <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+              <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+              ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+              <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+              ${d.childrenCount ? `<b>عدد الأولاد:</b> ${d.childrenCount}<br>` : ''}
+              ${dualSectorLine}
+              ${spouseInfoLine}
+              <b>الكفالة العائلية:</b> ${d.familySponsorship || ''}<br>
+              ${d.sponsoredCount ? `<b>عدد الأفراد المكفولين:</b> ${d.sponsoredCount}<br>` : ''}
+              <b>الوجهة:</b> ${d.destination || d.trip || ''}<br>
+              ${d.group ? `<b>الفوج:</b> ${d.group}<br>` : ''}
+              <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+            </div>
+            <button type="button" class="receipt-download-btn" id="duplicateReversedNameReceiptBtn">تحميل وصل التسجيل</button>`,
+          icon: "warning",
+          confirmButtonText: "حسنًا",
+          didOpen: () => {
+            attachReceiptButton("duplicateReversedNameReceiptBtn", d, {
+              actionSource: "التحقق من الاسم واللقب المقلوبين وتاريخ الميلاد",
+              registrationDate: d.date,
+              modificationDate: d.modificationDate
+            });
+          }
+        });
+        return;
+      }
+      
+      Swal.close();
+    } catch (checkError) {
+      Swal.close();
+      console.error("Duplicate check error:", checkError);
+      // نتابع التسجيل حتى لو فشل التحقق من التكرار
+    }
+  }
+  
+  Swal.fire({ 
+    title: isEditMode ? 'جاري حفظ التعديلات...' : 'جاري تسجيل البيانات...', 
+    allowOutsideClick: false, 
+    didOpen: () => Swal.showLoading() 
+  });
+  
+  try {
+    // تحديد اسم الزوج حسب الصفة
+    const finalSpouseName = spouseStatus === "موظف(ة)" ? spouseName : (spouseStatus === "متقاعد(ة)" ? spouseRetiredName : "");
+    
+    // تنظيف رقم تعريف الزوج(ة) - spouseId تم تنظيفه بالفعل عند القراءة
+    // إذا كان الزوج متقاعد أو لم يتم اختيار صفة، spouseId يجب أن يكون فارغاً
+    let cleanSpouseId = "";
+    if (spouseStatus === "موظف(ة)" && spouseId) {
+      // التأكد من أن الرقم يحتوي على 16 رقمًا بالضبط (تم التحقق من ذلك مسبقاً)
+      if (spouseId.length !== 16) {
+        Swal.fire({
+          icon: "error",
+          title: "خطأ",
+          text: "رقم تعريف الزوج(ة) يجب أن يتكون من 16 رقمًا بالضبط"
+        });
+        return;
+      }
+      cleanSpouseId = spouseId; // spouseId نظيف بالفعل
+    } else {
+      cleanSpouseId = ""; // فارغ عند المتقاعد أو عدم اختيار صفة
+    }
+    
+    console.log("Submitting registration data:", {
+      action: isEditMode ? "update_by_phone" : "register_by_phone",
+      phone: phone,
+      lastName: lastName,
+      name: name,
+      birthDate: formattedBirthDate,
+      daira: daira,
+      baladiya: baladiya,
+      maritalStatus: maritalStatus,
+      childrenCount: childrenCount,
+      dualSector: dualSector,
+      spouseStatus: spouseStatus,
+      spouseId: cleanSpouseId,
+      spouseName: finalSpouseName,
+      spouseRetiredName: spouseRetiredName,
+      familySponsorship: familySponsorship,
+      sponsoredCount: sponsoredCount,
+      destination: destination,
+      group: group,
+      loanType: "retirees"
+    });
+    
+    const params = new URLSearchParams();
+    params.append("action", isEditMode ? "update_by_phone" : "register_by_phone");
+    params.append("phone", phone);
+    params.append("lastName", lastName);
+    params.append("name", name);
+    params.append("birthDate", formattedBirthDate);
+    params.append("daira", daira);
+    params.append("baladiya", baladiya);
+    params.append("status", status);
+    params.append("maritalStatus", maritalStatus);
+    params.append("childrenCount", childrenCount);
+    params.append("dualSector", dualSector);
+    params.append("spouseStatus", spouseStatus);
+    params.append("spouseId", cleanSpouseId); // إرسال الرقم النظيف فقط
+    params.append("spouseName", finalSpouseName);
+    params.append("spouseRetiredName", spouseRetiredName);
+    params.append("familySponsorship", familySponsorship);
+    params.append("sponsoredCount", sponsoredCount);
+    params.append("destination", destination);
+    params.append("group", group);
+    params.append("loanType", "retirees");
+    
+    if (isEditMode) {
+      const now = new Date();
+      const day = String(now.getDate()).padStart(2, '0');
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const year = now.getFullYear();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const modificationDate = `${hours}:${minutes}:${seconds} ll ${year}-${month}-${day}`;
+      params.append("modificationDate", modificationDate);
+    }
+    
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: params
+    });
+    
+    const data = await res.json();
+    
+    if (data.result === "success") {
+      // جمع البيانات من الحقول لعرضها في الوصل
+      const receiptSpouseName = spouseStatusField && spouseStatusField.value === "موظف(ة)" 
+        ? (spouseNameField ? spouseNameField.value.trim() : "")
+        : (spouseStatusField && spouseStatusField.value === "متقاعد(ة)"
+          ? (spouseRetiredNameField ? spouseRetiredNameField.value.trim() : "")
+          : "");
+      
+      const receiptData = {
+        personalPhone: phoneField.value.trim(),
+        lastName: lastNameField.value.trim(),
+        name: nameField.value.trim(),
+        birthDate: birthDateField.value,
+        daira: daairaField.value.trim(),
+        baladiya: baladiyaField.value.trim(),
+        status: statusField ? statusField.value.trim() : "",
+        maritalStatus: maritalStatusField ? maritalStatusField.value.trim() : "",
+        childrenCount: childrenCountField ? childrenCountField.value.trim() : "",
+        dualSector: dualSectorField ? dualSectorField.value.trim() : "",
+        spouseStatus: spouseStatusField ? spouseStatusField.value.trim() : "",
+        spouseId: spouseIdField ? spouseIdField.value.trim() : "",
+        spouseName: receiptSpouseName,
+        familySponsorship: familySponsorshipField ? familySponsorshipField.value.trim() : "",
+        sponsoredCount: sponsoredCountField ? sponsoredCountField.value.trim() : "",
+        destination: destinationField ? destinationField.value.trim() : "",
+        group: groupField ? groupField.value.trim() : ""
+      };
+      
+      const receiptOptions = {
+        actionSource: isEditMode ? "تعديل بيانات" : "تسجيل جديد",
+        registrationDate: data.date || new Date().toISOString(),
+        modificationDate: isEditMode ? (data.modificationDate || "") : ""
+      };
+      
+      Swal.fire({
+        title: isEditMode ? "✅ تم حفظ التعديلات بنجاح" : "✅ تم التسجيل بنجاح",
+        html: `
+          <p style="margin-bottom:12px;">
+            ${isEditMode ? "تم تحديث بياناتك بنجاح" : "تم تسجيل بياناتك بنجاح"}
+          </p>
+          <button type="button" class="receipt-download-btn" id="retireeReceiptBtn">تحميل وصل التسجيل</button>
+        `,
+        icon: "success",
+        confirmButtonText: "إغلاق",
+        didOpen: () => {
+          attachReceiptButton("retireeReceiptBtn", receiptData, receiptOptions);
+        }
+      }).then(() => {
+        location.reload();
+      });
+    } else if (data.result === "phone_exists") {
+      const d = data.data || {};
+      const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+      const dualSectorLine = isFamilyStatusRequiringChildren
+        ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+        : "";
+      const spouseInfoLine = generateSpouseInfoLine(d);
+      Swal.fire({
+        title: "⚠️ رقم الهاتف مسجل مسبقًا",
+        html: `
+          <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+            <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || phone)}</span><br>
+            <b>اللقب:</b> ${d.lastName || ''}<br>
+            <b>الاسم:</b> ${d.name || ''}<br>
+            <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+            <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+            <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+            ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+            <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+            ${d.childrenCount ? `<b>عدد الأولاد:</b> ${d.childrenCount}<br>` : ''}
+            ${dualSectorLine}
+            ${spouseInfoLine}
+            <b>الكفالة العائلية:</b> ${d.familySponsorship || ''}<br>
+            ${d.sponsoredCount ? `<b>عدد الأفراد المكفولين:</b> ${d.sponsoredCount}<br>` : ''}
+            <b>الوجهة:</b> ${d.destination || d.trip || ''}<br>
+            ${d.group ? `<b>الفوج:</b> ${d.group}<br>` : ''}
+            <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+          </div>
+          <button type="button" class="receipt-download-btn" id="phoneExistsReceiptBtn">تحميل وصل التسجيل</button>`,
+        icon: "warning",
+        confirmButtonText: "حسنًا",
+        didOpen: () => {
+          attachReceiptButton("phoneExistsReceiptBtn", d, {
+            actionSource: "التحقق من رقم الهاتف",
+            registrationDate: d.date,
+            modificationDate: d.modificationDate
+          });
+        }
+      });
+    } else if (data.result === "name_exists") {
+      const d = data.data || {};
+      const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+      const dualSectorLine = isFamilyStatusRequiringChildren
+        ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+        : "";
+      const spouseInfoLine = generateSpouseInfoLine(d);
+      Swal.fire({
+        title: "⚠️ التسجيل موجود مسبقًا",
+        html: `
+          <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+            <p style="color:#dc3545;font-weight:600;margin-bottom:10px;">تم العثور على تسجيل بنفس الاسم واللقب وتاريخ الميلاد</p>
+            <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || '')}</span><br>
+            <b>اللقب:</b> ${d.lastName || ''}<br>
+            <b>الاسم:</b> ${d.name || ''}<br>
+            <b>تاريخ الميلاد:</b> ${displayStoredDate(d.birthDate || '')}<br>
+            <b>دائرة الإقامة:</b> ${d.daira || ''}<br>
+            <b>بلدية الإقامة:</b> ${d.baladiya || ''}<br>
+            ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+            <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+            ${d.childrenCount ? `<b>عدد الأولاد:</b> ${d.childrenCount}<br>` : ''}
+            ${dualSectorLine}
+            ${spouseInfoLine}
+            <b>الكفالة العائلية:</b> ${d.familySponsorship || ''}<br>
+            ${d.sponsoredCount ? `<b>عدد الأفراد المكفولين:</b> ${d.sponsoredCount}<br>` : ''}
+            <b>الوجهة:</b> ${d.destination || d.trip || ''}<br>
+            ${d.group ? `<b>الفوج:</b> ${d.group}<br>` : ''}
+            <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+          </div>
+          <button type="button" class="receipt-download-btn" id="nameExistsReceiptBtn">تحميل وصل التسجيل</button>`,
+        icon: "warning",
+        confirmButtonText: "حسنًا",
+        didOpen: () => {
+          attachReceiptButton("nameExistsReceiptBtn", d, {
+            actionSource: "التحقق من الاسم واللقب وتاريخ الميلاد",
+            registrationDate: d.date,
+            modificationDate: d.modificationDate
+          });
+        }
+      });
+    } else {
+      const errorMsg = data.message || data.error || "تعذر إرسال البيانات";
+      Swal.fire({
+        icon: "error",
+        title: "❌ خطأ",
+        text: errorMsg
+      });
+    }
+  } catch (error) {
+    console.error("Submit error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "❌ خطأ",
+      text: "فشل الاتصال بخدمة التسجيل: " + error.message
+    });
+  }
+}
+
+async function submitForm() {
+  const submitBtn = document.getElementById("submitBtn");
+  submitBtn.disabled = true;
+  submitBtn.style.opacity = 0.6;
+
+  const empId = document.getElementById("empIdField").value.trim();
+  const name = document.getElementById("nameField").value.trim();
+  const grade = document.getElementById("gradeField").value.trim();
+  const place = document.getElementById("placeField").value.trim();
+  const birthDate = document.getElementById("birthDateField").value.trim();
+  const hireDate = document.getElementById("hireDateField").value.trim();
+  const personalPhone = document.getElementById("personalPhoneField").value.trim();
+  const daaira = document.getElementById("daairaField").value.trim();
+  const baladiya = document.getElementById("baladiyaField").value.trim();
+  const maritalStatus = document.getElementById("maritalStatusField").value.trim();
+  const childrenCount = document.getElementById("childrenCountField")?.value.trim() ?? "";
+  const dualSector = document.getElementById("dualSectorField").value.trim();
+  const spouseId = document.getElementById("spouseIdField")?.value.trim() || "";
+  const spouseName = document.getElementById("spouseNameField")?.value.trim() || "";
+  const fileSeniority = document.getElementById("fileSeniorityField").value.trim();
+  const depositYearValues = getDepositYearValues();
+  const depositYear = depositYearValues.join(", ");
+  const depositCount = document.getElementById("depositCountField")?.value.trim() || "";
+
+  const requiredFields = [
+    { id: "daairaField", value: daaira },
+    { id: "baladiyaField", value: baladiya },
+    { id: "maritalStatusField", value: maritalStatus },
+    { id: "fileSeniorityField", value: fileSeniority },
+    { id: "personalPhoneField", value: personalPhone },
+  ];
+
+  const isMarriedOrDivorced = ["متزوج(ة)", "مطلق(ة)"].includes(maritalStatus);
+  if (isMarriedOrDivorced) {
+    requiredFields.push(
+      { id: "dualSectorField", value: dualSector },
+      { id: "childrenCountField", value: childrenCount }
+    );
+  }
+
+  if (fileSeniority === "نعم") {
+    requiredFields.push({ id: "depositYearField", value: depositYear });
+    requiredFields.push({ id: "depositCountField", value: depositCount });
+  }
+
+  let missing = false;
+  requiredFields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const isEmpty = f.value === "" || f.value === undefined || f.value === null;
+    if (el && isEmpty) {
+      el.style.border = "2px solid red";
+      missing = true;
+      setTimeout(() => el.style.border = "", 3000); // بعد 3 ثوانٍ يعود لطبيعته
+    }
+  });
+
+  if (missing) {
+    Swal.fire({
+      icon: "warning",
+      title: "تنبيه",
+      text: "الرجاء ملء جميع الحقول المطلوبة قبل التسجيل",
+    });
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = 1;
+    return;
+  }
+
+  const personalPhoneDigits = personalPhone.replace(/\s/g, '');
+  if (personalPhoneDigits.length !== 10) {
+    Swal.fire("تنبيه", "رقم الهاتف يجب أن يحتوي على 10 أرقام", "warning");
+    submitBtn.disabled = false;
+    submitBtn.style.opacity = 1;
+    return;
+  }
+
+  if (dualSector === "نعم") {
+    if (spouseId.length !== 16) {
+      Swal.fire("تنبيه", "رقم تعريف الزوج(ة) يجب أن يتكون من 16 رقمًا", "warning");
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+  return;
+}
+
+    if (spouseId === empId) {
+      Swal.fire("تنبيه", "لا يمكن استخدام نفس رقم التعريف الخاص بالموظف كرقم للزوج(ة)", "warning");
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+  return;
+}
+
+    if (!spouseName) {
+      Swal.fire("تنبيه", "يرجى التحقق من رقم تعريف الزوج(ة) قبل المتابعة", "warning");
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+  return;
+    }
+}
+
+  // ✅ إعداد البيانات مع action=register أو update
+  // ⚠️ ملاحظة مهمة: يجب أن يدعم سكريبت Google Apps action="update" لتحديث البيانات
+  // إذا لم يكن مدعوماً، ستحتاج إلى إضافة معالجة update في السكريبت
+  const params = new URLSearchParams();
+  
+  params.append("action", isEditMode ? "update" : "register"); // ✅ استخدام update في وضع التعديل
+  params.append("empId", empId);
+  params.append("loanType", "housing"); // ✅ نوع السلفة: سكن
+  params.append("name", name);
+  params.append("birthDate", birthDate);
+  params.append("grade", grade);
+  params.append("place", place);
+  params.append("hireDate", hireDate);
+  params.append("personalPhone", personalPhone);
+  params.append("daira", daaira); // ✅ بدل daaira
+  params.append("baladiya", baladiya);
+  params.append("maritalStatus", maritalStatus);
+  params.append("childrenCount", childrenCount);
+  params.append("dualSector", dualSector);
+  params.append("spouseEmpId", spouseId);
+  params.append("spouseName", spouseName);
+  params.append("fileSeniority", fileSeniority);
+  params.append("fileDepositYear", depositYear);
+  params.append("depositCount", depositCount);
+  
+  // ✅ إضافة تاريخ التعديل فقط في وضع التعديل
+  if (isEditMode) {
+    const now = new Date();
+    const day = String(now.getDate()).padStart(2, '0');
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const year = now.getFullYear();
+    const hours = String(now.getHours()).padStart(2, '0');
+    const minutes = String(now.getMinutes()).padStart(2, '0');
+    const seconds = String(now.getSeconds()).padStart(2, '0');
+    const modificationDate = `${hours}:${minutes}:${seconds} ll ${year}-${month}-${day}`;
+    currentModificationDate = modificationDate; // حفظ تاريخ التعديل الحالي
+    params.append("modificationDate", modificationDate);
+  } else {
+    currentModificationDate = null; // إعادة تعيين عند التسجيل الجديد
+  }
+
+  Swal.fire({ title: isEditMode ? 'جاري حفظ التعديلات...' : 'جاري تسجيل البيانات...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+  try {
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: params
+    });
+    const data = await res.json();
+
+    // تسجيل الاستجابة للتشخيص
+    console.log("Response from server:", data);
+    console.log("Is edit mode:", isEditMode);
+    console.log("Action sent:", isEditMode ? "update" : "register");
+
+if (data.result === "success") {
+  const receiptButtonId = isEditMode ? "editReceiptBtn" : "registerReceiptBtn";
+  const submittedSnapshot = snapshotFormValues();
+  const receiptOptions = {
+    actionSource: isEditMode ? "تعديل بيانات" : "تسجيل جديد",
+    registrationDate: isEditMode 
+      ? (originalRegistrationDate || data.date || new Date().toISOString())
+      : (data.date || new Date().toISOString()),
+    modificationDate: isEditMode 
+      ? (data.modificationDate || currentModificationDate || "")
+      : ""
+  };
+
+  Swal.fire({
+    title: isEditMode ? "✅ تم حفظ التعديلات بنجاح" : "✅ تم التسجيل بنجاح",
+    html: `
+      <p style="margin-bottom:12px;">
+        ${isEditMode ? "تم تحديث بياناتك في قائمة تسجيلات المخيمات لهذه السنة بنجاح" : "تم تسجيل بياناتك في قائمة تسجيلات المخيمات لهذه السنة بنجاح"}
+      </p>
+      <button type="button" class="receipt-download-btn" id="${receiptButtonId}">تحميل وصل التسجيل الجديد</button>
+    `,
+    icon: "success",
+    confirmButtonText: "إغلاق",
+    didOpen: () => {
+      attachReceiptButton(receiptButtonId, submittedSnapshot, receiptOptions);
+    }
+  }).then(() => {
+    location.reload(); // عند الإغلاق يعيد تحميل الصفحة فقط
+  });
+
+} else if (data.result === "exists") {
+  const d = data.data || {};
+  const birthLine = displayStoredDate(d.birthDate || d.diz || '');
+  const hireLine = formatToDayMonthYear(d.hireDate || d.dtw || '');
+        const childrenValue = (d.childrenCount ?? "").toString().trim();
+        const isFamilyStatusRequiringChildren = ["متزوج(ة)", "مطلق(ة)"].includes(d.maritalStatus);
+        const hasChildrenValue = childrenValue !== "";
+        const shouldRenderChildren = hasChildrenValue || isFamilyStatusRequiringChildren;
+        const childrenLine = shouldRenderChildren ? `<b>عدد الأولاد:</b> ${childrenValue || "0"}<br>` : "";
+  const spouseInfoLine = generateSpouseInfoLine(d);
+  const fileYearLine = (d.fileSeniority === "نعم" && d.fileDepositYear)
+    ? `<b>سنة إيداع الملف:</b> ${d.fileDepositYear}<br>`
+    : "";
+  const depositCountLine = (d.fileSeniority === "نعم" && d.depositCount)
+    ? `<b>عدد مرات الإيداع:</b> ${d.depositCount}<br>`
+    : "";
+  const dualSectorLine = isFamilyStatusRequiringChildren
+    ? `<b>ثنائي القطاع:</b> ${d.dualSector || ''}<br>`
+    : "";
+
+  Swal.fire({
+    title: "⚠️ التسجيل موجود مسبقًا",
+    html: `
+      <div style="text-align:right;direction:rtl;font-family:'Cairo',sans-serif;">
+        <b>رقم التعريف:</b> ${d.empId || ''}<br>
+        <b>الاسم واللقب:</b> ${d.name || ''}<br>
+        <b>تاريخ الميلاد:</b> ${birthLine}<br>
+        <b>الرتبة:</b> ${d.grade || ''}<br>
+        <b>مكان العمل:</b> ${d.place || ''}<br>
+        <b>تاريخ التوظيف:</b> ${hireLine}<br>
+        <b>رقم الهاتف:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatPhoneNumber(d.personalPhone || '')}</span><br>
+        <b>الدائرة:</b> ${d.daira || ''}<br>
+        <b>البلدية:</b> ${d.baladiya || ''}<br>
+        ${d.status ? `<b>الصفة:</b> ${d.status}<br>` : ''}
+        <b>الحالة العائلية:</b> ${d.maritalStatus || ''}<br>
+        ${childrenLine}
+        ${dualSectorLine}
+        ${spouseInfoLine}
+        <b>أقدمية الملف:</b> ${d.fileSeniority || ''}<br>
+        ${depositCountLine}
+        ${fileYearLine}
+        <b>تاريخ التسجيل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.date || '')}</span>${d.modificationDate ? `<br><b>تاريخ التعديل:</b> <span style="direction:ltr;unicode-bidi:bidi-override;display:inline-block;text-align:left;">${formatDateFromISO(d.modificationDate || '')}</span>` : ''}
+      </div>
+      <button type="button" class="receipt-download-btn" id="receiptExistsSubmitBtn">تحميل وصل التسجيل</button>
+    `,
+    icon: "warning",
+    confirmButtonText: "إغلاق",
+    didOpen: () => {
+      attachReceiptButton("receiptExistsSubmitBtn", d, {
+        actionSource: "محاولة تسجيل مكررة",
+        registrationDate: d.date,
+        modificationDate: d.modificationDate
+      });
+    }
+  }).then(() => location.reload());
+
+} else if (data.result === "email_exists") {
+  Swal.fire({
+    icon: "warning",
+    title: "⚠️ البريد الإلكتروني مستعمل",
+    text: "هذا البريد الإلكتروني مسجل مسبقًا. يرجى استخدام بريد آخر.",
+    confirmButtonText: "حسنًا"
+  });
+
+  // ✅ إعادة تفعيل زر التسجيل بعد التحذير
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+
+
+
+} else if (data.result === "phone_exists") {
+  Swal.fire({
+    icon: "warning",
+    title: "⚠️ رقم هاتف الموظف مستعمل",
+    text: "رقم هاتف الموظف مسجل مسبقًا. يرجى التحقق من الرقم.",
+    confirmButtonText: "حسنًا"
+  });
+
+  // ✅ إعادة تفعيل زر التسجيل بعد التحذير
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+
+
+
+
+} else {
+  // عرض تفاصيل الخطأ للمساعدة في التشخيص
+  const errorMsg = data.message || data.error || "تعذر إرسال البيانات";
+  console.error("Error response:", data);
+  Swal.fire({
+    icon: "error",
+    title: "❌ خطأ",
+    text: errorMsg + (isEditMode ? "أعد المحاولة من جديد" : ""),
+    footer: isEditMode ? "أعد المحاولة من جديد" : ""
+  });
+  submitBtn.disabled = false;
+  submitBtn.style.opacity = 1;
+}
+
+
+  } catch (error) {
+    console.error("Fetch error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "❌ خطأ",
+      text: "فشل الاتصال بخدمة التسجيل: " + error.message,
+      footer: isEditMode ? "أعد المحاولة من جديد" : ""
+    });
+    submitBtn.disabled = false; 
+    submitBtn.style.opacity = 1;
+  }
+}
+
+// دالة حذف التسجيل من Google Sheet
+async function deleteRegistration(empId) {
+  // طلب تأكيد من المستخدم قبل الحذف
+  const confirmResult = await Swal.fire({
+    title: "⚠️ تأكيد الحذف",
+    text: "هل أنت متأكد من حذف هذا التسجيل؟ لا يمكن التراجع عن هذه العملية.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "نعم، احذف",
+    cancelButtonText: "إلغاء",
+    confirmButtonColor: "#dc3545",
+    cancelButtonColor: "#6c757d"
+  });
+
+  if (!confirmResult.isConfirmed) {
+    return; // المستخدم ألغى العملية
+  }
+
+  Swal.fire({ 
+    title: 'جاري حذف التسجيل...', 
+    allowOutsideClick: false, 
+    didOpen: () => Swal.showLoading() 
+  });
+
+  try {
+    const params = new URLSearchParams();
+    params.append("action", "delete");
+    params.append("empId", empId);
+    params.append("loanType", "housing"); // ✅ نوع السلفة: سكن
+
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: params
+    });
+
+    const data = await res.json();
+
+    if (data.result === "success") {
+      Swal.fire({
+        title: "✅ تم الحذف بنجاح",
+        text: "تم حذف تسجيلك من قائمة تسجيلات المخيمات لهذه السنة بنجاح",
+        icon: "success",
+        confirmButtonText: "حسنًا"
+      }).then(() => {
+        location.reload(); // إعادة تحميل الصفحة بعد الحذف
+      });
+    } else if (data.result === "not_found") {
+      Swal.fire({
+        title: "⚠️ لم يتم العثور على التسجيل",
+        text: "التسجيل غير موجود في قاعدة البيانات",
+        icon: "warning",
+        confirmButtonText: "حسنًا"
+      });
+    } else {
+      const errorMsg = data.message || data.error || "تعذر حذف التسجيل";
+      Swal.fire({
+        icon: "error",
+        title: "❌ خطأ",
+        text: errorMsg,
+        confirmButtonText: "حسنًا"
+      });
+    }
+  } catch (error) {
+    console.error("Delete error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "❌ خطأ",
+      text: "فشل الاتصال بخدمة الحذف: " + error.message,
+      confirmButtonText: "حسنًا"
+    });
+  }
+}
+
+async function deleteRegistrationByPhone(phoneDigits) {
+  const confirmResult = await Swal.fire({
+    title: "⚠️ تأكيد الحذف",
+    text: "هل أنت متأكد من حذف هذا التسجيل؟ لا يمكن التراجع عن هذه العملية.",
+    icon: "warning",
+    showCancelButton: true,
+    confirmButtonText: "نعم، احذف",
+    cancelButtonText: "إلغاء",
+    confirmButtonColor: "#dc3545",
+    cancelButtonColor: "#6c757d"
+  });
+
+  if (!confirmResult.isConfirmed) {
+    return;
+  }
+
+  Swal.fire({ 
+    title: 'جاري حذف التسجيل...', 
+    allowOutsideClick: false, 
+    didOpen: () => Swal.showLoading() 
+  });
+
+  try {
+    const params = new URLSearchParams();
+    params.append("action", "delete_by_phone");
+    params.append("phone", phoneDigits);
+    params.append("loanType", "retirees");
+
+    const res = await fetch(scriptURL, {
+      method: "POST",
+      body: params
+    });
+
+    const data = await res.json();
+
+    if (data.result === "success") {
+      Swal.fire({
+        title: "✅ تم الحذف بنجاح",
+        text: "تم حذف تسجيلك بنجاح",
+        icon: "success",
+        confirmButtonText: "حسنًا"
+      }).then(() => {
+        location.reload();
+      });
+    } else if (data.result === "not_found") {
+      Swal.fire({
+        title: "⚠️ لم يتم العثور على التسجيل",
+        text: "التسجيل غير موجود في قاعدة البيانات",
+        icon: "warning",
+        confirmButtonText: "حسنًا"
+      });
+    } else {
+      const errorMsg = data.message || data.error || "تعذر حذف التسجيل";
+      Swal.fire({
+        icon: "error",
+        title: "❌ خطأ",
+        text: errorMsg,
+        confirmButtonText: "حسنًا"
+      });
+    }
+  } catch (error) {
+    console.error("Delete error:", error);
+    Swal.fire({
+      icon: "error",
+      title: "❌ خطأ",
+      text: "فشل الاتصال بخدمة الحذف: " + error.message,
+      confirmButtonText: "حسنًا"
+    });
+  }
+}    
+
+ // 🔒 تحكم في فتح وغلق التسجيل من هنا
+  const PAGE_CONFIG_KEY = 'campsRetired';
+
+  async function fetchRegistrationState() {
+    try {
+      const snap = await firebase.firestore().collection('siteConfig').doc('ui').get();
+      return !!(snap.data()?.pages?.[PAGE_CONFIG_KEY]);
+    } catch (err) {
+      console.error('��� �� ����� ����� �������:', err);
+      return false;
+    }
+  }
+
+  function applyRegistrationState(isOpen) {
+    const container = document.querySelector(".container");
+    const empInput = document.getElementById("empId");
+    const checkBtn = container ? container.querySelector("button") : null;
+    const existingMsg = document.getElementById("registrationClosedMsg");
+
+    if (isOpen) {
+      if (empInput) empInput.style.display = "";
+      if (checkBtn) checkBtn.style.display = "";
+      if (existingMsg) existingMsg.remove();
+      return;
+    }
+
+    if (empInput) empInput.style.display = "none";
+    if (checkBtn) checkBtn.style.display = "none";
+
+        if (!existingMsg && container) {
+      const msg = document.createElement("div");
+      msg.id = "registrationClosedMsg";
+      msg.innerHTML = `
+        <div style=
+          background: #f8d7da;
+          color: #721c24;
+          border: 1px solid #f5c6cb;
+          border-radius: 10px;
+          padding: 15px;
+          margin-top: 0px;
+           margin-bottom: 20px;
+          font-size: 20px;
+          font-weight: 600;">
+           التسجيل مغلق مؤقتاً<br>سيتم فتح التسجيل بعد صدور إعلان خاص بالخدمة.
+        </div>
+      `;
+      container.appendChild(msg);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", async () => {
+    const isOpen = await fetchRegistrationState();
+    applyRegistrationState(isOpen);
+  });
+
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
